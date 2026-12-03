@@ -17,6 +17,8 @@ dist/
 # Local environment, temp outputs & logs
 .env
 *.log
+*.db
+.secret_key
 temp_outputs/
 
 # OS / Editor files

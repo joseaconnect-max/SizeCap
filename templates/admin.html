@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Pixion Admin — 會員與付款管理後台</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .admin-wrap { max-width: 1180px; margin: 0 auto; padding: 32px 24px 64px 24px; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+        .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: var(--shadow-soft); }
+        .kpi-label { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+        .kpi-value { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+        .admin-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 24px; box-shadow: var(--shadow-soft); }
+        .admin-panel-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+        .admin-panel-header h2 { margin: 0; font-size: 18px; }
+        .admin-filters { display: flex; gap: 10px; flex-wrap: wrap; }
+        .admin-filters input, .admin-filters select { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+        .table-scroll { overflow-x: auto; }
+        table.admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        table.admin-table th, table.admin-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        table.admin-table th { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; background: var(--bg-subtle); }
+        .plan-select-inline { padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; }
+        .admin-login-box { max-width: 400px; margin: 72px auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; box-shadow: var(--shadow-card); }
+        @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body style="background: var(--bg-subtle);">
+
+<header class="navbar">
+    <div class="container-wide nav-inner">
+        <a href="/" class="brand">
+            <span class="brand-mark">P</span>
+            <span>Pixion Admin</span>
+        </a>
+        <div class="nav-actions">
+            <a href="/" class="btn btn-outline">← 返回主頁</a>
+            {% if authenticated %}
+            <button type="button" class="btn btn-danger-outline" id="admin-logout-btn">登出後台</button>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+{% if not authenticated %}
+<div class="admin-login-box">
+    <h2 style="margin: 0 0 8px 0;">管理員登入</h2>
+    <p style="margin: 0 0 16px 0; font-size: 13.5px; color: var(--muted);">請輸入 `ADMIN_PASSWORD` 以查閱會員註冊及付款紀錄。</p>
+    {% if is_demo_pw %}
+    <div class="demo-note">展示模式提示：尚未設定 <code>ADMIN_PASSWORD</code> 環境變數，目前預設測試密碼為 <code>admin1234</code>；正式上線前務必設定強密碼！</div>
+    {% endif %}
+    <div class="form-error hidden" id="admin-login-error" style="margin-bottom: 12px;"></div>
+    <form class="form-stack" id="admin-login-form">
+        <div class="input-group">
+            <label for="admin-password">管理員密碼</label>
+            <input type="password" id="admin-password" required autofocus>
+        </div>
+        <button type="submit" class="btn">進入管理後台</button>
+    </form>
+</div>
+<script>
+document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('admin-login-error');
+    errEl.classList.add('hidden');
+    const pw = document.getElementById('admin-password').value;
+    const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pw })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+        errEl.textContent = data.error || '登入失敗';
+        errEl.classList.remove('hidden');
+        return;
+    }
+    window.location.reload();
+});
+</script>
+{% else %}
+<main class="admin-wrap">
+    {% if is_demo_pw %}
+    <div class="demo-note">警告：目前仍使用預設測試密碼 <code>admin1234</code>，公開部署前請務必於雲端後台設定 <code>ADMIN_PASSWORD</code> 環境變數。</div>
+    {% endif %}
+
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-label">總註冊會員</div>
+            <div class="kpi-value">{{ stats.total_users }}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">付費 Pro 會員</div>
+            <div class="kpi-value" style="color: var(--primary);">{{ stats.pro_users }}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">累計紀錄金額 (USD)</div>
+            <div class="kpi-value" style="color: var(--success);">${{ "%.2f"|format(stats.total_revenue) }}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">今日總壓縮張數</div>
+            <div class="kpi-value">{{ stats.today_compressions }}</div>
+        </div>
+    </div>
+
+    <section class="admin-panel">
+        <div class="admin-panel-header">
+            <h2>註冊會員列表 ({{ users|length }})</h2>
+            <div class="admin-filters">
+                <input type="text" id="user-search" placeholder="搜尋電郵或名稱...">
+                <select id="plan-filter">
+                    <option value="all">全部方案</option>
+                    <option value="pro">僅 Pro / 通行證</option>
+                    <option value="free">僅免費版</option>
+                </select>
+            </div>
+        </div>
+        <div class="table-scroll">
+            <table class="admin-table" id="users-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>名稱</th>
+                        <th>電郵</th>
+                        <th>方案</th>
+                        <th>狀態</th>
+                        <th>到期日</th>
+                        <th>今日用量</th>
+                        <th>API Key</th>
+                        <th>註冊時間</th>
+                        <th>手動調整方案</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr data-email="{{ u.email|lower }}" data-name="{{ u.name|lower }}" data-tier="{{ 'pro' if u.plan != 'free' else 'free' }}">
+                        <td>#{{ u.id }}</td>
+                        <td>{{ u.name }}</td>
+                        <td>{{ u.email }}</td>
+                        <td><span class="plan-pill {{ 'pro' if u.plan != 'free' else 'free' }}">{{ u.plan }}</span></td>
+                        <td>{{ u.subscription_status }}</td>
+                        <td>{{ u.subscription_expires_at[:10] if u.subscription_expires_at else '—' }}</td>
+                        <td>{{ u.today_used }}</td>
+                        <td>{{ '✔ 已啟用' if u.has_api_key else '—' }}</td>
+                        <td>{{ u.created_at[:16].replace('T', ' ') }}</td>
+                        <td>
+                            <select class="plan-select-inline" data-user-id="{{ u.id }}">
+                                <option value="free" {{ 'selected' if u.plan == 'free' else '' }}>free</option>
+                                <option value="pro_pass_7d" {{ 'selected' if u.plan == 'pro_pass_7d' else '' }}>pro_pass_7d</option>
+                                <option value="pro_monthly" {{ 'selected' if u.plan == 'pro_monthly' else '' }}>pro_monthly</option>
+                                <option value="pro_yearly" {{ 'selected' if u.plan == 'pro_yearly' else '' }}>pro_yearly</option>
+                            </select>
+                            <button type="button" class="btn btn-outline update-user-btn" data-user-id="{{ u.id }}" style="padding: 4px 10px; font-size: 12px;">更新</button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="10" style="text-align: center; color: var(--muted);">暫無註冊會員</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="admin-panel">
+        <div class="admin-panel-header">
+            <h2>付款與訂閱異動紀錄 (最近 {{ payments|length }} 筆)</h2>
+        </div>
+        <div class="table-scroll">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>時間 (UTC)</th>
+                        <th>電郵</th>
+                        <th>方案</th>
+                        <th>金額 (USD)</th>
+                        <th>來源</th>
+                        <th>事件</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in payments %}
+                    <tr>
+                        <td>{{ p.created_at[:19].replace('T', ' ') }}</td>
+                        <td>{{ p.email }}</td>
+                        <td><span class="plan-pill {{ 'pro' if p.plan != 'free' else 'free' }}">{{ p.plan }}</span></td>
+                        <td>${{ "%.2f"|format(p.amount_usd or 0) }}</td>
+                        <td>{{ p.source }}</td>
+                        <td>{{ p.event_name }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" style="text-align: center; color: var(--muted);">暫無付款或訂閱紀錄</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script>
+document.getElementById('admin-logout-btn').addEventListener('click', async () => {
+    await fetch('/api/admin/logout', { method: 'POST' });
+    window.location.reload();
+});
+
+const searchInput = document.getElementById('user-search');
+const planFilter = document.getElementById('plan-filter');
+function applyUserFilters() {
+    const q = (searchInput.value || '').trim().toLowerCase();
+    const tier = planFilter.value;
+    document.querySelectorAll('#users-table tbody tr[data-email]').forEach((tr) => {
+        const matchQ = !q || tr.dataset.email.includes(q) || tr.dataset.name.includes(q);
+        const matchTier = tier === 'all' || tr.dataset.tier === tier;
+        tr.style.display = (matchQ && matchTier) ? '' : 'none';
+    });
+}
+searchInput.addEventListener('input', applyUserFilters);
+planFilter.addEventListener('change', applyUserFilters);
+
+document.querySelectorAll('.update-user-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+        const uid = btn.dataset.userId;
+        const select = document.querySelector(`.plan-select-inline[data-user-id="${uid}"]`);
+        if (!select) return;
+        btn.disabled = true;
+        const res = await fetch('/api/admin/update_user', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: Number(uid), plan: select.value })
+        });
+        btn.disabled = false;
+        if (res.ok) {
+            window.location.reload();
+        } else {
+            alert('更新失敗');
+        }
+    });
+});
+</script>
+{% endif %}
+</body>
+</html>
