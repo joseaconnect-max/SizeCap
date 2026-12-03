@@ -157,6 +157,7 @@
                                     <button type="button" class="platform-pill active" data-preset="daily_500" data-i18n="presetDaily500">日常壓縮 ≤500KB</button>
                                     <button type="button" class="platform-pill" data-preset="form" data-i18n="presetForm">表單上傳 ≤200KB</button>
                                     <button type="button" class="platform-pill" data-preset="ecommerce" data-i18n="presetEcommerce">網店商品 1:1</button>
+                                    <button type="button" class="platform-pill" data-preset="sticker" data-i18n="presetSticker">WhatsApp / Signal 貼圖</button>
                                     <button type="button" class="platform-pill" data-preset="merge_pdf" data-i18n="presetMergePdf">合併 PDF</button>
                                     <button type="button" class="platform-pill" data-preset="custom" data-i18n="presetCustom">自訂參數 ⚙</button>
                                 </div>
@@ -170,25 +171,29 @@
                                     <span class="drawer-chevron">▾</span>
                                 </summary>
 
-                                <div class="options-grid">
-                                    <div class="input-group">
-                                        <label for="filename-prefix" data-i18n="labelPrefix">自定義檔案名稱 (選填)</label>
-                                        <input type="text" id="filename-prefix" data-i18n-placeholder="placeholderPrefix" placeholder="例如 30ann → 30ann_1.jpg（留空用原檔名）">
-                                    </div>
-                                    <div class="input-group">
-                                        <label for="target-size-kb" data-i18n="labelTarget">目標大小上限 (KB)</label>
-                                        <input type="number" id="target-size-kb" value="{{ default_size_kb | default(500) }}" min="50" max="10240" step="50">
-                                    </div>
-                                    <div class="input-group">
-                                        <label for="output-format" data-i18n="labelFormat">輸出圖片格式</label>
-                                        <select id="output-format">
-                                            <option value="jpg" data-i18n="fmtJpg">JPG（標準高相容・透明轉白底）</option>
-                                            <option value="webp" data-i18n="fmtWebp">WebP（網頁 SEO 最細・保留透明）</option>
-                                            <option value="avif" data-i18n="fmtAvif">AVIF（極致壓縮・比 WebP 更細）</option>
-                                            <option value="png" data-i18n="fmtPng">PNG（保留透明背景・調色盤壓縮）</option>
-                                            <option value="gif" data-i18n="fmtGif">GIF（保留動態影格壓縮）</option>
-                                            <option value="pdf" data-i18n="fmtPdf">PDF（多張壓縮並合併成單一 PDF）</option>
-                                        </select>
+                                <div class="adv-tabs" role="tablist">
+                                    <button type="button" class="adv-tab-btn active" data-adv-tab="spec" data-i18n="advTabSpec">規格與改名</button>
+                                    <button type="button" class="adv-tab-btn" data-adv-tab="design" data-i18n="advTabDesign">貼圖／浮水印</button>
+                                    <button type="button" class="adv-tab-btn" data-adv-tab="privacy" data-i18n="advTabPrivacy">AI 與隱私</button>
+                                </div>
+
+                                <div class="adv-pane" id="adv-pane-spec">
+                                    <div class="adv-row-2">
+                                        <div class="input-group">
+                                            <label for="target-size-kb" data-i18n="labelTarget">目標大小上限 (KB)</label>
+                                            <input type="number" id="target-size-kb" value="{{ default_size_kb | default(500) }}" min="50" max="10240" step="50">
+                                        </div>
+                                        <div class="input-group">
+                                            <label for="output-format" data-i18n="labelFormat">輸出圖片格式</label>
+                                            <select id="output-format">
+                                                <option value="jpg" data-i18n="fmtJpg">JPG（標準高相容・透明轉白底）</option>
+                                                <option value="webp" data-i18n="fmtWebp">WebP（網頁 SEO 最細・保留透明）</option>
+                                                <option value="avif" data-i18n="fmtAvif">AVIF（極致壓縮・比 WebP 更細）</option>
+                                                <option value="png" data-i18n="fmtPng">PNG（保留透明背景・調色盤壓縮）</option>
+                                                <option value="gif" data-i18n="fmtGif">GIF（保留動態影格壓縮）</option>
+                                                <option value="pdf" data-i18n="fmtPdf">PDF（多張壓縮並合併成單一 PDF）</option>
+                                            </select>
+                                        </div>
                                     </div>
                                     <div class="input-group">
                                         <label for="geometry-preset" data-i18n="labelGeometry">尺寸與比例處理</label>
@@ -198,11 +203,29 @@
                                             <option value="max1200" data-i18n="geoMax1200">長邊限制 ≤ 1200 px</option>
                                             <option value="sq1000" data-i18n="geoSq1000">1:1 正方形置中補白 (1000×1000)</option>
                                             <option value="sq600" data-i18n="geoSq600">1:1 護照證件尺寸 (600×600)</option>
+                                            <option value="sq512" data-i18n="geoSq512">1:1 WhatsApp / Signal 貼圖 (512×512)</option>
                                             <option value="crop_1x1" data-i18n="geoCrop1x1">1:1 正方形填滿裁切 (1000×1000)</option>
                                             <option value="crop_4x5" data-i18n="geoCrop4x5">4:5 IG 貼文填滿裁切 (1080×1350)</option>
                                             <option value="crop_9x16" data-i18n="geoCrop9x16">9:16 限動／Reels 裁切 (1080×1920)</option>
                                             <option value="crop_16x9" data-i18n="geoCrop16x9">16:9 橫幅封面裁切 (1600×900)</option>
                                         </select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="filename-prefix" data-i18n="labelPrefix">自定義檔案名稱 (選填)</label>
+                                        <input type="text" id="filename-prefix" data-i18n-placeholder="placeholderPrefix" placeholder="例如 30ann → 30ann_1.jpg（留空用原檔名）">
+                                    </div>
+                                </div>
+
+                                <div class="adv-pane hidden" id="adv-pane-design">
+                                    <div class="input-group">
+                                        <label for="sticker-caption" data-i18n="labelStickerCaption">貼圖粗體大字（選填）</label>
+                                        <input type="text" id="sticker-caption" maxlength="30" data-i18n-placeholder="placeholderStickerCaption" placeholder="例如：收到！ / OK / 多謝">
+                                    </div>
+                                    <div class="privacy-toggle-box" style="margin-top: 0; background: #f8fafc; border-color: var(--border);">
+                                        <label class="privacy-label" for="sticker-outline-checkbox" style="color: var(--text);">
+                                            <input type="checkbox" id="sticker-outline-checkbox">
+                                            <span data-i18n="stickerOutlineLabel">自動加上貼圖白色外框描邊（配合透明 PNG／去背圖效果最佳）</span>
+                                        </label>
                                     </div>
                                     <div class="input-group">
                                         <label for="watermark-text" data-i18n="labelWatermarkText">文字浮水印防盜（選填）</label>
@@ -225,20 +248,22 @@
                                     </div>
                                 </div>
 
-                                <div class="pro-feature-box">
-                                    <label class="privacy-label" for="remove-bg-checkbox" style="color: #312e81;">
-                                        <input type="checkbox" id="remove-bg-checkbox">
-                                        <span data-i18n="removeBgLabel">AI 一鍵自動去背（轉透明背景，或配合 JPG/1:1 自動轉純白底）</span>
-                                    </label>
-                                    <span class="pro-tag-pill">PRO</span>
-                                </div>
+                                <div class="adv-pane hidden" id="adv-pane-privacy">
+                                    <div class="pro-feature-box" style="margin-top: 0;">
+                                        <label class="privacy-label" for="remove-bg-checkbox" style="color: #312e81;">
+                                            <input type="checkbox" id="remove-bg-checkbox">
+                                            <span data-i18n="removeBgLabel">AI 一鍵自動去背（轉透明背景，或配合 JPG/1:1 自動轉純白底）</span>
+                                        </label>
+                                        <span class="pro-tag-pill">PRO</span>
+                                    </div>
 
-                                <div class="privacy-toggle-box">
-                                    <label class="privacy-label" for="strip-exif-checkbox">
-                                        <input type="checkbox" id="strip-exif-checkbox" checked>
-                                        <span data-i18n="stripExifLabel">自動清除 GPS 定位、拍攝時間與相機 EXIF 隱私資訊</span>
-                                    </label>
-                                    <span class="privacy-badge" data-i18n="stripExifBadge">EXIF 隱私防護已開啟</span>
+                                    <div class="privacy-toggle-box" style="margin-top: 0;">
+                                        <label class="privacy-label" for="strip-exif-checkbox">
+                                            <input type="checkbox" id="strip-exif-checkbox" checked>
+                                            <span data-i18n="stripExifLabel">自動清除 GPS 定位、拍攝時間與相機 EXIF 隱私資訊</span>
+                                        </label>
+                                        <span class="privacy-badge" data-i18n="stripExifBadge">EXIF 隱私防護已開啟</span>
+                                    </div>
                                 </div>
                             </details>
 
@@ -305,6 +330,30 @@
                     <div class="bento-copy">
                         <h3 data-i18n="f4Title">清除 GPS 隱私與本機模式</h3>
                         <p data-i18n="f4Desc">自動剝除相片 GPS 定位與相機資訊，亦可開啟零上傳模式於瀏覽器離線處理。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modes-compare-block">
+                <h3 class="modes-compare-heading" data-i18n="modesTitle">兩種處理模式點揀好？</h3>
+                <div class="modes-compare-grid">
+                    <div class="bento-card">
+                        <div class="bento-media">
+                            <img src="{{ url_for('static', filename='images/mode-local.svg') }}" alt="Zero-Upload Local Mode">
+                        </div>
+                        <div class="bento-copy">
+                            <h3 data-i18n="modeLocalTitle">本機零上傳模式（Zero-Upload）</h3>
+                            <p data-i18n="modeLocalDesc">100% 於你自己的瀏覽器處理 JPG / WebP / PNG 壓縮及裁切，相片絕不傳送至任何伺服器。最適合身分證、護照、銀行單據或公司機密合約。</p>
+                        </div>
+                    </div>
+                    <div class="bento-card">
+                        <div class="bento-media">
+                            <img src="{{ url_for('static', filename='images/mode-cloud.svg') }}" alt="Pixion Cloud Engine">
+                        </div>
+                        <div class="bento-copy">
+                            <h3 data-i18n="modeCloudTitle">雲端引擎（Cloud Engine）</h3>
+                            <p data-i18n="modeCloudDesc">原圖僅於記憶體處理並即時剝除 GPS 隱私，成品暫存期限後自動徹底刪除。專為 iPhone HEIC、PDF 壓縮／合併、AVIF、GIF、貼圖白邊及 AI 去背而設。</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -453,6 +502,7 @@
                     <li><a href="/heic-to-jpg" data-i18n="linkHeic">iPhone HEIC 轉 JPG / WebP</a></li>
                     <li><a href="/images-to-pdf" data-i18n="linkPdf">多圖壓縮並合併成 PDF</a></li>
                     <li><a href="/compress-pdf" data-i18n="linkCompressPdf">PDF 檔案壓縮瘦身</a></li>
+                    <li><a href="/sticker-maker" data-i18n="linkSticker">WhatsApp / Signal 貼圖製作</a></li>
                 </ul>
             </div>
 

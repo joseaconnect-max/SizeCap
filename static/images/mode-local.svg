@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" fill="none">
+  <defs>
+    <linearGradient id="mlbg" x1="0" y1="0" x2="640" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f5f5f7"/>
+      <stop offset="100%" stop-color="#ecfdf5"/>
+    </linearGradient>
+    <filter id="mlsh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <rect width="640" height="320" fill="url(#mlbg)"/>
+  <!-- Device Frame -->
+  <rect x="76" y="54" width="268" height="212" rx="22" fill="#ffffff" filter="url(#mlsh)"/>
+  <rect x="96" y="74" width="228" height="128" rx="12" fill="#f5f5f7"/>
+  <!-- Photo + Green Shield inside device -->
+  <rect x="116" y="92" width="84" height="92" rx="10" fill="#ffffff"/>
+  <circle cx="142" cy="120" r="9" fill="#16a34a" opacity="0.8"/>
+  <path d="M122 172 L150 138 L172 158 L194 172 Z" fill="#16a34a" opacity="0.35"/>
+  <path d="M256 96 L292 110 V138 C292 160 276 176 256 182 C236 176 220 160 220 138 V110 L256 96 Z" fill="#16a34a"/>
+  <path d="M245 140 L253 148 L268 131" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="130" y="216" width="160" height="30" rx="15" fill="#dcfce7"/>
+  <text x="210" y="236" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="12" font-weight="700" fill="#15803d">100% On-Device</text>
+
+  <!-- Blocked boundary to cloud -->
+  <line x1="384" y1="76" x2="384" y2="244" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 6"/>
+  <circle cx="384" cy="160" r="16" fill="#ffffff" filter="url(#mlsh)"/>
+  <path d="M378 154 L390 166 M390 154 L378 166" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Dimmed Cloud -->
+  <path d="M462 184 H542 C558 184 570 172 570 156 C570 142 560 130 546 128 C541 108 523 94 502 94 C477 94 457 114 457 139 C444 142 435 153 435 166 C435 176 445 184 462 184 Z" fill="#e2e8f0"/>
+  <text x="502" y="214" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="12" font-weight="600" fill="#86868b">0 KB Uploaded</text>
+</svg>

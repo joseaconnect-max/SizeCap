@@ -20,6 +20,9 @@ document.addEventListener('DOMContentLoaded', () => {
             btnNewBatch: '壓縮下一批',
             btnShowMarketing: '已為 Pro 會員簡化畫面 · 查看產品介紹、方案與常見問題',
             advancedToggle: '進階設定（改檔名、指定 KB、格式／PDF、裁切、浮水印、EXIF）',
+            advTabSpec: '規格與改名',
+            advTabDesign: '貼圖／浮水印',
+            advTabPrivacy: 'AI 與隱私',
             localModeLabel: '本機零上傳隱私模式（相片完全不經伺服器，適合證件／合約）',
             localModeShort: '本機零上傳',
             localModeOff: '雲端引擎',
@@ -31,6 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
             presetForm: '表單上傳 ≤200KB',
             presetVisa: '護照簽證 600×600',
             presetEcommerce: '網店商品 1:1',
+            presetSticker: 'WhatsApp / Signal 貼圖',
             presetSeoWebp: '網頁 SEO (WebP)',
             presetMergePdf: '合併 PDF',
             presetPhoto1mb: '高清相片 ≤1MB',
@@ -46,6 +50,10 @@ document.addEventListener('DOMContentLoaded', () => {
             fmtGif: 'GIF（保留動態影格壓縮）',
             fmtPdf: 'PDF（多張壓縮並合併成單一 PDF）',
             removeBgLabel: 'AI 一鍵自動去背（轉透明背景，或配合 JPG/1:1 自動轉純白底）',
+            stickerOutlineLabel: '自動加上貼圖白色外框描邊（配合透明 PNG／去背圖效果最佳）',
+            labelStickerCaption: '貼圖粗體大字（選填）',
+            placeholderStickerCaption: '例如：收到！ / OK / 多謝',
+            linkSticker: 'WhatsApp / Signal 貼圖製作',
             linkCompressPdf: 'PDF 檔案壓縮瘦身',
             btnGoogleLogin: '使用 Google 帳號一鍵繼續',
             orDivider: '或',
@@ -55,6 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
             geoMax1200: '長邊限制 ≤ 1200 px',
             geoSq1000: '1:1 正方形置中補白 (1000×1000)',
             geoSq600: '1:1 護照證件尺寸 (600×600)',
+            geoSq512: '1:1 WhatsApp / Signal 貼圖 (512×512)',
             geoCrop1x1: '1:1 正方形填滿裁切 (1000×1000)',
             geoCrop4x5: '4:5 IG 貼文填滿裁切 (1080×1350)',
             geoCrop9x16: '9:16 限動／Reels 裁切 (1080×1920)',
@@ -98,6 +107,11 @@ document.addEventListener('DOMContentLoaded', () => {
             f3Desc: '直接轉檔 iPhone .HEIC 相片，自動修正直向角度，並支援 WebP／PNG 保留透明背景。',
             f4Title: '清除 GPS 隱私與暫存',
             f4Desc: '自動剝除相片 GPS 定位與相機資訊，且伺服器檔案於期限後自動徹底清除。',
+            modesTitle: '兩種處理模式點揀好？',
+            modeLocalTitle: '本機零上傳模式（Zero-Upload）',
+            modeLocalDesc: '100% 於你自己的瀏覽器處理 JPG / WebP / PNG 壓縮及裁切，相片絕不傳送至任何伺服器。最適合身分證、護照、銀行單據或公司機密合約。',
+            modeCloudTitle: '雲端引擎（Cloud Engine）',
+            modeCloudDesc: '原圖僅於記憶體處理並即時剝除 GPS 隱私，成品暫存期限後自動徹底刪除。專為 iPhone HEIC、PDF 壓縮／合併、AVIF、GIF、貼圖白邊及 AI 去背而設。',
             pricingTitle: '透明價格 — 坊間價格再平一半',
             pricingSub: '同級工具坊間普遍收費 $9.90/月（$79/年），Pixion 直接半價優惠。',
             ribbonBest: '最抵 50% OFF',
@@ -202,6 +216,9 @@ document.addEventListener('DOMContentLoaded', () => {
             btnNewBatch: 'Compress Another Batch',
             btnShowMarketing: 'Simplified view for Pro · Show features, pricing & FAQ',
             advancedToggle: 'Advanced Options (Rename, KB Cap, Format/PDF, Crop, Watermark, EXIF)',
+            advTabSpec: 'Size & Format',
+            advTabDesign: 'Sticker / Watermark',
+            advTabPrivacy: 'AI & Privacy',
             localModeLabel: 'Zero-Upload Local Mode (Files never leave your device — great for IDs/contracts)',
             localModeShort: 'Zero-Upload',
             localModeOff: 'Cloud Engine',
@@ -213,6 +230,7 @@ document.addEventListener('DOMContentLoaded', () => {
             presetForm: 'Form Upload ≤200KB',
             presetVisa: 'Passport / Visa 600×600',
             presetEcommerce: 'E-Commerce 1:1',
+            presetSticker: 'WhatsApp / Signal Sticker',
             presetSeoWebp: 'Web SEO (WebP)',
             presetMergePdf: 'Merge PDF',
             presetPhoto1mb: 'HD Photo ≤1MB',
@@ -228,6 +246,10 @@ document.addEventListener('DOMContentLoaded', () => {
             fmtGif: 'GIF (Animated frame compression)',
             fmtPdf: 'PDF (Compress & merge all into one PDF)',
             removeBgLabel: 'AI Background Removal (Transparent PNG/WebP or Pure White JPG)',
+            stickerOutlineLabel: 'Add white sticker border outline (best with transparent/cutout images)',
+            labelStickerCaption: 'Sticker Bold Caption (Optional)',
+            placeholderStickerCaption: 'e.g. OK! / Thanks / LOL',
+            linkSticker: 'WhatsApp / Signal Sticker Maker',
             linkCompressPdf: 'Compress PDF File',
             btnGoogleLogin: 'Continue with Google',
             orDivider: 'or',
@@ -237,6 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
             geoMax1200: 'Max Long Edge ≤ 1200 px',
             geoSq1000: '1:1 Square Centered (1000×1000)',
             geoSq600: '1:1 Passport / ID (600×600)',
+            geoSq512: '1:1 WhatsApp / Signal Sticker (512×512)',
             geoCrop1x1: '1:1 Square Cover Crop (1000×1000)',
             geoCrop4x5: '4:5 IG Post Cover Crop (1080×1350)',
             geoCrop9x16: '9:16 Story / Reels Crop (1080×1920)',
@@ -280,6 +303,11 @@ document.addEventListener('DOMContentLoaded', () => {
             f3Desc: 'Convert iPhone .HEIC photos directly, fix portrait orientation, and keep transparency in WebP or PNG.',
             f4Title: 'EXIF GPS Privacy Shield',
             f4Desc: 'Automatically strips GPS coordinates and camera metadata, plus auto-purges server files.',
+            modesTitle: 'Which Processing Mode Should I Use?',
+            modeLocalTitle: 'Zero-Upload Local Mode',
+            modeLocalDesc: 'Processes JPG / WebP / PNG compression and cropping 100% inside your browser — zero bytes leave your device. Ideal for IDs, passports, tax docs, and contracts.',
+            modeCloudTitle: 'Pixion Cloud Engine',
+            modeCloudDesc: 'Processes originals strictly in RAM with instant EXIF GPS removal and auto-purged temporary outputs. Built for iPhone HEIC, PDF merge/compress, AVIF, GIF, Stickers, and AI cutout.',
             pricingTitle: 'Simple Pricing — 50% Below Market Rate',
             pricingSub: 'Competitors typically charge $9.90/mo ($79/yr). Pixion gives you full Pro power at half price.',
             ribbonBest: 'BEST VALUE · 50% OFF',
@@ -384,6 +412,9 @@ document.addEventListener('DOMContentLoaded', () => {
             btnNewBatch: '次のバッチを圧縮',
             btnShowMarketing: 'Pro会員向けシンプル表示 · 機能・料金・FAQを表示',
             advancedToggle: '詳細設定（リネーム、KB指定、形式/PDF、切り抜き、透かし、EXIF）',
+            advTabSpec: 'サイズ・形式',
+            advTabDesign: 'スタンプ・透かし',
+            advTabPrivacy: 'AI・プライバシー',
             localModeLabel: 'ゼロアップロード・ローカルモード（端末内処理・身分証や契約書に最適）',
             localModeShort: 'ローカル処理',
             localModeOff: 'クラウド処理',
@@ -395,6 +426,7 @@ document.addEventListener('DOMContentLoaded', () => {
             presetForm: 'フォーム提出 ≤200KB',
             presetVisa: '証明写真 600×600',
             presetEcommerce: 'EC商品 1:1',
+            presetSticker: 'LINE / WhatsAppスタンプ',
             presetSeoWebp: 'Web SEO (WebP)',
             presetMergePdf: 'PDF結合',
             presetPhoto1mb: '高画質 ≤1MB',
@@ -410,6 +442,10 @@ document.addEventListener('DOMContentLoaded', () => {
             fmtGif: 'GIF（アニメーション圧縮）',
             fmtPdf: 'PDF（すべて圧縮して1つのPDFに結合）',
             removeBgLabel: 'AI自動背景切り抜き（透過または白背景）',
+            stickerOutlineLabel: 'スタンプ用白いフチ取りを追加（透過画像に最適）',
+            labelStickerCaption: 'スタンプ文字（任意）',
+            placeholderStickerCaption: '例: OK! / 了解！',
+            linkSticker: 'スタンプ画像作成',
             linkCompressPdf: 'PDFファイル圧縮',
             btnGoogleLogin: 'Googleで続ける',
             orDivider: 'または',
@@ -419,6 +455,7 @@ document.addEventListener('DOMContentLoaded', () => {
             geoMax1200: '長辺 ≤ 1200 px',
             geoSq1000: '1:1 正方形 白余白 (1000×1000)',
             geoSq600: '1:1 証明写真 (600×600)',
+            geoSq512: '1:1 スタンプ規格 (512×512)',
             geoCrop1x1: '1:1 中央切り抜き (1000×1000)',
             geoCrop4x5: '4:5 Instagram投稿 (1080×1350)',
             geoCrop9x16: '9:16 ストーリーズ (1080×1920)',
@@ -464,6 +501,11 @@ document.addEventListener('DOMContentLoaded', () => {
             f3Desc: 'iPhoneのHEIC写真を直接変換し、透過背景もそのまま維持。',
             f4Title: 'EXIF GPS削除＆自動消去',
             f4Desc: '位置情報を自動削除し、サーバーの一時ファイルも期限後に完全消去。',
+            modesTitle: '2つの処理モードの使い分け',
+            modeLocalTitle: 'ゼロアップロード・ローカルモード',
+            modeLocalDesc: 'JPG / WebP / PNG の圧縮をブラウザ内で完結し、画像をサーバーへ一切送信しません。身分証・パスポート・契約書に最適です。',
+            modeCloudTitle: 'Pixion クラウドエンジン',
+            modeCloudDesc: '元画像はメモリ上のみで処理してGPS情報を即削除し、出力も期限後に完全消去します。HEIC・PDF結合/圧縮・AVIF・GIF・スタンプ・AI切り抜きに対応。',
             pricingTitle: 'シンプルな料金 — 相場の半額',
             pricingSub: '一般的なツールは月額$9.90。Pixionなら半額でProの全機能が使えます。',
             ribbonBest: '一番人気 · 50% OFF',
@@ -566,6 +608,9 @@ document.addEventListener('DOMContentLoaded', () => {
             btnNewBatch: 'Comprimir otro lote',
             btnShowMarketing: 'Vista simplificada Pro · Ver funciones, precios y FAQ',
             advancedToggle: 'Opciones avanzadas (Renombrar, KB, Formato/PDF, Recorte, Marca de agua, EXIF)',
+            advTabSpec: 'Tamaño y formato',
+            advTabDesign: 'Sticker / Marca',
+            advTabPrivacy: 'IA y privacidad',
             localModeLabel: 'Modo local sin subida (Tus archivos nunca salen de tu dispositivo)',
             localModeShort: 'Modo local',
             localModeOff: 'Motor en la nube',
@@ -577,6 +622,7 @@ document.addEventListener('DOMContentLoaded', () => {
             presetForm: 'Formularios ≤200KB',
             presetVisa: 'Pasaporte 600×600',
             presetEcommerce: 'Tienda 1:1',
+            presetSticker: 'Sticker WhatsApp / Signal',
             presetSeoWebp: 'Web SEO (WebP)',
             presetMergePdf: 'Unir PDF',
             presetPhoto1mb: 'Foto HD ≤1MB',
@@ -592,6 +638,10 @@ document.addEventListener('DOMContentLoaded', () => {
             fmtGif: 'GIF (Compresión de animación)',
             fmtPdf: 'PDF (Comprimir y unir en un solo PDF)',
             removeBgLabel: 'Quitar fondo con IA (Fondo transparente o blanco)',
+            stickerOutlineLabel: 'Añadir borde blanco de sticker (ideal para fondo transparente)',
+            labelStickerCaption: 'Texto grande de sticker (Opcional)',
+            placeholderStickerCaption: 'ej. ¡OK! / Gracias',
+            linkSticker: 'Creador de Stickers',
             linkCompressPdf: 'Comprimir archivo PDF',
             btnGoogleLogin: 'Continuar con Google',
             orDivider: 'o',
@@ -601,6 +651,7 @@ document.addEventListener('DOMContentLoaded', () => {
             geoMax1200: 'Lado máximo ≤ 1200 px',
             geoSq1000: '1:1 Cuadrado relleno (1000×1000)',
             geoSq600: '1:1 Foto carnet (600×600)',
+            geoSq512: '1:1 Sticker WhatsApp / Signal (512×512)',
             geoCrop1x1: '1:1 Recorte cuadrado (1000×1000)',
             geoCrop4x5: '4:5 Recorte IG (1080×1350)',
             geoCrop9x16: '9:16 Recorte Story (1080×1920)',
@@ -646,6 +697,11 @@ document.addEventListener('DOMContentLoaded', () => {
             f3Desc: 'Convierte fotos HEIC de iPhone y conserva la transparencia.',
             f4Title: 'Privacidad EXIF GPS',
             f4Desc: 'Elimina coordenadas GPS y borra archivos temporales automáticamente.',
+            modesTitle: '¿Qué modo debo elegir?',
+            modeLocalTitle: 'Modo local sin subida',
+            modeLocalDesc: 'Procesa JPG / WebP / PNG 100% en tu navegador sin enviar archivos a ningún servidor. Ideal para DNI, pasaportes y contratos.',
+            modeCloudTitle: 'Motor en la nube Pixion',
+            modeCloudDesc: 'Procesa en memoria RAM eliminando GPS al instante y borra archivos temporales automáticamente. Necesario para HEIC, PDF, AVIF, GIF, Stickers y recorte IA.',
             pricingTitle: 'Precios simples — 50% bajo el mercado',
             pricingSub: 'Otros cobran $9.90/mes. En Pixion obtienes Pro completo a mitad de precio.',
             ribbonBest: 'MEJOR VALOR · 50% OFF',
@@ -753,8 +809,9 @@ document.addEventListener('DOMContentLoaded', () => {
         daily_500: { size: 500, format: 'jpg', geometry: 'original' },
         form: { size: 200, format: 'jpg', geometry: 'max1200' },
         photo_1mb: { size: 1000, format: 'jpg', geometry: 'max1600' },
-        ecommerce: { size: 500, format: 'jpg', geometry: 'sq1000' },
-        visa: { size: 240, format: 'jpg', geometry: 'sq600' },
+        ecommerce: { size: 500, format: 'jpg', geometry: 'sq1000', stickerOutline: false },
+        sticker: { size: 100, format: 'webp', geometry: 'sq512', stickerOutline: true },
+        visa: { size: 240, format: 'jpg', geometry: 'sq600', stickerOutline: false },
         seo_webp: { size: 300, format: 'webp', geometry: 'max1600' },
         merge_pdf: { size: 300, format: 'pdf', geometry: 'max1600' },
         custom: null
@@ -766,6 +823,7 @@ document.addEventListener('DOMContentLoaded', () => {
         max1200: { maxDimension: '1200', squarePad: false, aspectCrop: '' },
         sq1000: { maxDimension: '1000', squarePad: true, aspectCrop: '' },
         sq600: { maxDimension: '600', squarePad: true, aspectCrop: '' },
+        sq512: { maxDimension: '512', squarePad: true, aspectCrop: '' },
         crop_1x1: { maxDimension: '1000', squarePad: false, aspectCrop: '1:1' },
         crop_4x5: { maxDimension: '', squarePad: false, aspectCrop: '4:5' },
         crop_9x16: { maxDimension: '', squarePad: false, aspectCrop: '9:16' },
@@ -829,6 +887,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const watermarkLogoInput = document.getElementById('watermark-logo-input');
     const stripExifCheckbox = document.getElementById('strip-exif-checkbox');
     const removeBgCheckbox = document.getElementById('remove-bg-checkbox');
+    const stickerOutlineCheckbox = document.getElementById('sticker-outline-checkbox');
+    const stickerCaptionInput = document.getElementById('sticker-caption');
     const googleLoginBtn = document.getElementById('google-login-btn');
     const stripExifBadge = document.querySelector('.privacy-badge');
     const platformPills = document.querySelectorAll('.platform-pill');
@@ -1125,6 +1185,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 max1200: '長邊 ≤1200px',
                 sq1000: '1:1 補白 (1000×1000)',
                 sq600: '1:1 證件 (600×600)',
+                sq512: '512×512 貼圖透明',
                 crop_1x1: '1:1 裁切 (1000×1000)',
                 crop_4x5: '4:5 IG 裁切 (1080×1350)',
                 crop_9x16: '9:16 限動裁切 (1080×1920)',
@@ -1136,6 +1197,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 max1200: 'Max Edge ≤1200px',
                 sq1000: '1:1 Padded (1000×1000)',
                 sq600: '1:1 ID Photo (600×600)',
+                sq512: '512×512 Sticker',
                 crop_1x1: '1:1 Crop (1000×1000)',
                 crop_4x5: '4:5 IG Crop (1080×1350)',
                 crop_9x16: '9:16 Story Crop (1080×1920)',
@@ -1849,6 +1911,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Event Listeners
+    document.querySelectorAll('.adv-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const targetTab = btn.dataset.advTab;
+            document.querySelectorAll('.adv-tab-btn').forEach((b) => {
+                b.classList.toggle('active', b === btn);
+            });
+            ['spec', 'design', 'privacy'].forEach((name) => {
+                const pane = document.getElementById(`adv-pane-${name}`);
+                if (pane) pane.classList.toggle('hidden', name !== targetTab);
+            });
+        });
+    });
+
     if (proShowMarketingBtn) {
         proShowMarketingBtn.addEventListener('click', () => {
             forceShowMarketing = true;
@@ -1882,18 +1957,33 @@ document.addEventListener('DOMContentLoaded', () => {
         localModeCheckbox.addEventListener('change', () => {
             const fmt = outputFormatSelect.value;
             const hasCloudOnlyFile = selectedFiles.some((f) => /\.(pdf|heic|heif)$/i.test(f.name || ''));
-            if (localModeCheckbox.checked && (fmt === 'pdf' || fmt === 'avif' || fmt === 'gif' || (removeBgCheckbox && removeBgCheckbox.checked) || hasCloudOnlyFile)) {
+            const needsCloudStickerOutline = Boolean(stickerOutlineCheckbox && stickerOutlineCheckbox.checked);
+            if (localModeCheckbox.checked && (fmt === 'pdf' || fmt === 'avif' || fmt === 'gif' || needsCloudStickerOutline || (removeBgCheckbox && removeBgCheckbox.checked) || hasCloudOnlyFile)) {
                 localModeCheckbox.checked = false;
                 showInlineNotice(
                     currentLang === 'zh'
-                        ? 'PDF 壓縮／合併、AVIF、動態 GIF、HEIC 及 AI 去背需使用雲端引擎處理。'
-                        : 'PDF, AVIF, animated GIF, HEIC, and AI background removal require the Cloud Engine.',
+                        ? 'PDF、AVIF、動態 GIF、HEIC、貼圖描邊及 AI 去背需使用雲端引擎處理。'
+                        : 'PDF, AVIF, animated GIF, HEIC, sticker outline, and AI background removal require the Cloud Engine.',
                     false
                 );
             }
             updateLocalModeUI();
             updateLiveSummary();
         });
+    }
+
+    if (stickerOutlineCheckbox) {
+        stickerOutlineCheckbox.addEventListener('change', () => {
+            if (stickerOutlineCheckbox.checked && localModeCheckbox && localModeCheckbox.checked) {
+                localModeCheckbox.checked = false;
+                updateLocalModeUI();
+            }
+            setActivePlatformPill('custom');
+            updateLiveSummary();
+        });
+    }
+    if (stickerCaptionInput) {
+        stickerCaptionInput.addEventListener('input', updateLiveSummary);
     }
 
     if (removeBgCheckbox) {
@@ -2167,7 +2257,10 @@ document.addEventListener('DOMContentLoaded', () => {
             targetSizeInput.value = cfg.size;
             outputFormatSelect.value = cfg.format;
             geometrySelect.value = cfg.geometry;
-            if (cfg.format === 'pdf' && localModeCheckbox && localModeCheckbox.checked) {
+            if (stickerOutlineCheckbox) {
+                stickerOutlineCheckbox.checked = Boolean(cfg.stickerOutline);
+            }
+            if ((cfg.format === 'pdf' || cfg.stickerOutline) && localModeCheckbox && localModeCheckbox.checked) {
                 localModeCheckbox.checked = false;
                 updateLocalModeUI();
             }
@@ -2283,9 +2376,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const rawFormat = outputFormatSelect.value;
         const removeBg = Boolean(removeBgCheckbox && removeBgCheckbox.checked);
+        const stickerOutline = Boolean(stickerOutlineCheckbox && stickerOutlineCheckbox.checked);
+        const stickerCaption = stickerCaptionInput ? stickerCaptionInput.value.trim() : '';
         const hasCloudOnlyInput = selectedFiles.some((f) => /\.(pdf|heic|heif)$/i.test(f.name || ''));
         let isLocal = Boolean(localModeCheckbox && localModeCheckbox.checked);
-        if (isLocal && (['pdf', 'avif', 'gif'].includes(rawFormat) || removeBg || hasCloudOnlyInput)) {
+        if (isLocal && (['pdf', 'avif', 'gif'].includes(rawFormat) || removeBg || stickerOutline || Boolean(stickerCaption) || hasCloudOnlyInput)) {
             isLocal = false;
             if (localModeCheckbox) localModeCheckbox.checked = false;
             updateLocalModeUI();
@@ -2367,6 +2462,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     formData.append('strip_exif', stripExifCheckbox.checked ? 'true' : 'false');
                     formData.append('square_pad', geoCfg.squarePad ? 'true' : 'false');
                     if (removeBg) formData.append('remove_bg', 'true');
+                    if (stickerOutline) formData.append('sticker_outline', 'true');
+                    if (stickerCaption) formData.append('sticker_caption', stickerCaption);
                     if (geoCfg.maxDimension) formData.append('max_dimension', geoCfg.maxDimension);
                     if (geoCfg.aspectCrop) formData.append('aspect_crop', geoCfg.aspectCrop);
                     if (wmText) {
@@ -2548,6 +2645,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const initialKb = parseInt(targetSizeInput.value, 10);
         if (path === '/images-to-pdf') {
             applyPlatformPreset('merge_pdf', false);
+        } else if (path === '/sticker-maker') {
+            applyPlatformPreset('sticker', false);
+            if (advancedDrawer) advancedDrawer.open = true;
         } else if (path === '/compress-to-1mb' || initialKb === 1000) {
             applyPlatformPreset('photo_1mb', false);
         } else if (path === '/batch-rename-jpg') {

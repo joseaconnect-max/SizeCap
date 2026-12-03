@@ -21,7 +21,7 @@ from datetime import datetime, timedelta, timezone
 from collections import defaultdict, deque
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from flask import Flask, Response, redirect, render_template, request, jsonify, send_from_directory, session
-from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageSequence, UnidentifiedImageError, features
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, ImageSequence, UnidentifiedImageError, features
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -519,8 +519,31 @@ def _apply_geometry(img, max_dimension, square_pad, output_format, aspect_crop=N
     return img
 
 
-def _load_watermark_font(font_size):
-    for font_name in ('DejaVuSans.ttf', 'arial.ttf', 'NotoSansCJK-Regular.ttc'):
+def _load_watermark_font(font_size, text=''):
+    has_non_ascii = any(ord(ch) > 127 for ch in str(text or ''))
+    cjk_fonts = (
+        r'C:\Windows\Fonts\msjhbd.ttc',
+        r'C:\Windows\Fonts\msjh.ttc',
+        'msjhbd.ttc',
+        'msjh.ttc',
+        r'C:\Windows\Fonts\mingliu.ttc',
+        r'C:\Windows\Fonts\kaiu.ttf',
+        r'C:\Windows\Fonts\simhei.ttf',
+        '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc',
+        '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+        '/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc',
+        'NotoSansCJK-Bold.ttc',
+        'NotoSansCJK-Regular.ttc',
+        'PingFang.ttc',
+    )
+    latin_fonts = (
+        'arialbd.ttf',
+        'arial.ttf',
+        'DejaVuSans-Bold.ttf',
+        'DejaVuSans.ttf',
+    )
+    candidates = (cjk_fonts + latin_fonts) if has_non_ascii else (latin_fonts + cjk_fonts)
+    for font_name in candidates:
         try:
             return ImageFont.truetype(font_name, font_size)
         except OSError:
@@ -576,7 +599,7 @@ def _apply_watermark(img, watermark_text='', watermark_pos='bottom_right', water
     if text:
         draw = ImageDraw.Draw(overlay)
         font_size = max(16, min(64, int(min(w, h) * 0.042)))
-        font = _load_watermark_font(font_size)
+        font = _load_watermark_font(font_size, text=text)
         bbox = draw.textbbox((0, 0), text, font=font)
         tw = max(1, bbox[2] - bbox[0])
         th = max(1, bbox[3] - bbox[1])
@@ -605,6 +628,62 @@ def _apply_watermark(img, watermark_text='', watermark_pos='bottom_right', water
     if orig_mode == 'L':
         return composited.convert('L')
     return composited.convert('RGB')
+
+
+def _apply_sticker_fx(img, sticker_outline=False, sticker_caption=''):
+    """為 WhatsApp / Signal 貼圖加上白色外框描邊與底部粗體文字"""
+    caption = str(sticker_caption or '').strip()[:30]
+    if not sticker_outline and not caption:
+        return img
+
+    orig_mode = img.mode
+    base = img.convert('RGBA')
+    w, h = base.size
+
+    if sticker_outline:
+        alpha = base.split()[3]
+        min_alpha, max_alpha = alpha.getextrema()
+        if min_alpha < 250 and max_alpha > 10:
+            radius = max(7, int(min(w, h) * 0.032))
+            if radius % 2 == 0:
+                radius += 1
+            dilated = alpha.filter(ImageFilter.MaxFilter(size=radius))
+            white_border = Image.new('RGBA', (w, h), (255, 255, 255, 255))
+            outlined = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+            outlined.paste(white_border, (0, 0), mask=dilated)
+            outlined = Image.alpha_composite(outlined, base)
+            base = outlined
+
+    if caption:
+        draw = ImageDraw.Draw(base)
+        font_size = max(24, min(72, int(min(w, h) * 0.12)))
+        font = _load_watermark_font(font_size, text=caption)
+        stroke_w = max(2, int(font_size * 0.11))
+        bbox = draw.textbbox((0, 0), caption, font=font, stroke_width=stroke_w)
+        tw = max(1, bbox[2] - bbox[0])
+        while tw > (w - 24) and font_size > 16:
+            font_size = max(16, int(font_size * 0.85))
+            font = _load_watermark_font(font_size, text=caption)
+            stroke_w = max(2, int(font_size * 0.11))
+            bbox = draw.textbbox((0, 0), caption, font=font, stroke_width=stroke_w)
+            tw = max(1, bbox[2] - bbox[0])
+        th = max(1, bbox[3] - bbox[1])
+        tx = max(8, (w - tw) // 2)
+        ty = max(8, h - th - max(14, int(h * 0.04)))
+        draw.text(
+            (tx, ty),
+            caption,
+            font=font,
+            fill=(255, 255, 255, 255),
+            stroke_width=stroke_w,
+            stroke_fill=(20, 20, 24, 240),
+        )
+
+    if orig_mode == 'RGBA':
+        return base
+    if orig_mode == 'L':
+        return base.convert('L')
+    return base.convert('RGB')
 
 
 def _encode_lossy(img, output_format, quality, exif_bytes=None):
@@ -876,8 +955,10 @@ def compress_image(
     watermark_pos='bottom_right',
     watermark_logo_bytes=None,
     remove_bg=False,
+    sticker_outline=False,
+    sticker_caption='',
 ):
-    """壓縮並轉換圖片至目標大小（KB）以下，支援 JPG/WebP/PNG/AVIF/GIF、HEIC 輸入、去背、裁切、浮水印與 EXIF 清除"""
+    """壓縮並轉換圖片至目標大小（KB）以下，支援 JPG/WebP/PNG/AVIF/GIF、HEIC 輸入、去背、貼圖外框、裁切、浮水印與 EXIF 清除"""
     output_format = _normalize_output_format(output_format)
     if output_format == 'avif' and not AVIF_ENABLED:
         raise RuntimeError(_msg('伺服器尚未啟用 AVIF 編碼支援', 'AVIF encoding is not enabled on this server'))
@@ -887,6 +968,7 @@ def compress_image(
 
     target_size_bytes = target_size_kb * 1024
     has_watermark = bool(str(watermark_text or '').strip() or watermark_logo_bytes)
+    has_sticker_fx = bool(sticker_outline or str(sticker_caption or '').strip())
 
     with Image.open(io.BytesIO(img_data)) as raw_img:
         orig_format = (raw_img.format or '').upper()
@@ -912,6 +994,7 @@ def compress_image(
             and not square_pad
             and not aspect_crop
             and not has_watermark
+            and not has_sticker_fx
             and not remove_bg
             and (not strip_exif or not has_exif)
             and (output_format != 'jpg' or orig_mode in ('RGB', 'L'))
@@ -938,6 +1021,8 @@ def compress_image(
 
         img = _prepare_image_for_format(raw_img, output_format)
         img = _apply_geometry(img, max_dimension, square_pad, output_format, aspect_crop=aspect_crop)
+        if has_sticker_fx:
+            img = _apply_sticker_fx(img, sticker_outline=sticker_outline, sticker_caption=sticker_caption)
         if has_watermark:
             img = _apply_watermark(img, watermark_text=watermark_text, watermark_pos=watermark_pos, watermark_logo_bytes=watermark_logo_bytes)
 
@@ -1005,6 +1090,12 @@ SEO_PAGES = {
         'heading': 'Pixion — PDF 檔案精準壓縮工具',
         'description': '直接上傳過大的 PDF 合約、履歷或掃描文件，一鍵精準壓縮至 1MB 或指定 KB 以下。',
     },
+    '/sticker-maker': {
+        'default_size_kb': 100,
+        'title': 'Pixion — WhatsApp / Signal 貼圖製作工具（512×512 去背加白邊 ≤100KB）',
+        'heading': 'Pixion — WhatsApp / Signal 貼圖製作器',
+        'description': '一鍵將相片轉為符合 WhatsApp 與 Signal 官方規格的 512×512 透明 WebP/PNG 貼圖，自動加白色外框描邊與粗體文字，精準壓入 100KB 以下。',
+    },
 }
 
 
@@ -1057,6 +1148,11 @@ def images_to_pdf():
 @app.route('/compress-pdf')
 def compress_pdf_page():
     return _render_compress_page('/compress-pdf')
+
+
+@app.route('/sticker-maker')
+def sticker_maker_page():
+    return _render_compress_page('/sticker-maker')
 
 
 @app.route('/privacy')
@@ -1640,6 +1736,8 @@ def upload_file():
     strip_exif = _parse_bool_param(request.form.get('strip_exif'), default=True)
     square_pad = _parse_bool_param(request.form.get('square_pad'), default=False)
     remove_bg = _parse_bool_param(request.form.get('remove_bg'), default=False)
+    sticker_outline = _parse_bool_param(request.form.get('sticker_outline'), default=False)
+    sticker_caption = str(request.form.get('sticker_caption', '')).strip()[:30]
     aspect_crop = str(request.form.get('aspect_crop', '')).strip()
     if aspect_crop not in ASPECT_CROP_TARGETS:
         aspect_crop = ''
@@ -1726,6 +1824,8 @@ def upload_file():
                 watermark_pos=watermark_pos,
                 watermark_logo_bytes=watermark_logo_bytes,
                 remove_bg=remove_bg,
+                sticker_outline=sticker_outline,
+                sticker_caption=sticker_caption,
             )
     except (UnidentifiedImageError, OSError, ValueError):
         return jsonify({'error': _msg('不支援的檔案格式或檔案已損壞', 'Unsupported or corrupted file')}), 400
