@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title | default('SizeCap — 批次圖片精準壓縮工具') }}</title>
+    <meta name="description" content="{{ page_description | default('免費線上批次圖片壓縮工具，支援一次上傳大量圖片並精準壓縮至 500KB、1MB 或指定 KB 以下，自動修正方向、統一改名並打包 ZIP 下載。') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ page_title | default('SizeCap — 批次圖片精準壓縮工具') }}">
+    <meta property="og:description" content="{{ page_description | default('一鍵批次壓縮大量圖片至指定 KB / MB 以下，支援自動改名與 ZIP 打包下載。') }}">
+    {% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --primary-hover: #004494;
+            --success-color: #28a745;
+            --success-hover: #218838;
+            --danger-color: #dc3545;
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --muted-color: #666;
+            --border-color: #dce1e5;
+        }
+        body {
+            font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 32px 20px;
+            margin: 0;
+        }
+        .container {
+            background: #fff;
+            padding: 36px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            max-width: 720px;
+            margin: 0 auto;
+        }
+        h1 { margin: 0 0 8px 0; color: var(--primary-color); font-size: 24px; }
+        .subtitle { color: var(--muted-color); margin: 0 0 24px 0; font-size: 14px; }
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 36px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s;
+            background: #fafafa;
+        }
+        .upload-area:hover, .upload-area.dragover {
+            border-color: var(--primary-color);
+            background-color: #f0f7ff;
+        }
+        .upload-area p { margin: 0 0 8px 0; font-weight: 500; }
+        .upload-area input[type="file"] { display: none; }
+        .file-count { font-size: 13px; color: #777; }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 220px;
+            gap: 16px;
+            margin-top: 20px;
+        }
+        @media (max-width: 600px) {
+            .options-grid { grid-template-columns: 1fr; }
+        }
+        .input-group { text-align: left; }
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .input-group input[type="text"],
+        .input-group input[type="number"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 15px;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+        .input-group input:focus { outline: none; border-color: var(--primary-color); }
+        .preset-row {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .preset-btn {
+            background: #eef3f8;
+            color: var(--primary-color);
+            border: 1px solid #cddae8;
+            border-radius: 4px;
+            padding: 3px 8px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .preset-btn:hover { background: #dde8f3; }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+        .btn:hover { background-color: var(--primary-hover); }
+        .btn:disabled { background-color: #ccc; cursor: not-allowed; }
+        .btn-success { background-color: var(--success-color); }
+        .btn-success:hover { background-color: var(--success-hover); }
+        .btn-submit { width: 100%; margin-top: 20px; }
+
+        .hidden { display: none !important; }
+
+        .progress-container { margin-top: 20px; }
+        .progress-bar {
+            width: 100%;
+            background-color: #e9ecef;
+            border-radius: 8px;
+            overflow: hidden;
+            height: 20px;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: var(--success-color);
+            width: 0%;
+            transition: width 0.25s;
+        }
+        .progress-text {
+            text-align: center;
+            font-size: 14px;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .actions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 28px;
+            gap: 12px;
+        }
+        .actions-header h4 { margin: 0; }
+        .result-list {
+            margin-top: 14px;
+            list-style: none;
+            padding: 0;
+            max-height: 380px;
+            overflow-y: auto;
+        }
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            background: #f9f9f9;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        .result-info { min-width: 0; flex: 1; }
+        .result-name {
+            display: block;
+            font-weight: 600;
+            word-break: break-all;
+        }
+        .result-meta {
+            font-size: 12px;
+            color: var(--muted-color);
+            margin-top: 2px;
+        }
+        .result-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .download-link {
+            font-size: 13px;
+            color: var(--primary-color);
+            text-decoration: none;
+            border: 1px solid var(--primary-color);
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+        .download-link:hover {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+        .status-ok { color: var(--success-color); font-size: 14px; font-weight: 600; }
+        .status-fail { color: var(--danger-color); font-size: 14px; font-weight: 600; }
+        .footer-note {
+            margin-top: 24px;
+            font-size: 12px;
+            color: #888;
+            text-align: center;
+        }
+        .seo-section {
+            max-width: 720px;
+            margin: 20px auto 0 auto;
+            background: #fff;
+            padding: 28px 36px;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+            font-size: 14px;
+            line-height: 1.7;
+            color: #555;
+        }
+        .seo-section h2 {
+            font-size: 17px;
+            color: var(--text-color);
+            margin: 0 0 12px 0;
+        }
+        .seo-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .seo-links a {
+            font-size: 13px;
+            color: var(--primary-color);
+            background: #eef3f8;
+            padding: 5px 10px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+        .seo-links a:hover { background: #dde8f3; }
+        .faq-item { margin-bottom: 12px; }
+        .faq-item strong { display: block; color: var(--text-color); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>{{ page_heading | default('SizeCap 批次圖片壓縮中心') }}</h1>
+    <p class="subtitle" id="subtitle-text">支援大量圖片批次上傳壓縮。自動修正方向並轉存為 JPG，大小控制在 {{ default_size_kb | default(500) }} KB 內。</p>
+
+    <div class="upload-area" id="drop-zone">
+        <p>點擊選擇圖片或將大量檔案拖曳至此</p>
+        <span class="file-count" id="file-count">未選擇檔案</span>
+        <input type="file" id="file-input" accept="image/*" multiple>
+    </div>
+
+    <div class="options-grid">
+        <div class="input-group">
+            <label for="filename-prefix">自定義檔案名稱 (選填):</label>
+            <input type="text" id="filename-prefix" placeholder="例如 30ann → 30ann_1.jpg（留空則用原檔名）">
+        </div>
+        <div class="input-group">
+            <label for="target-size-kb">目標大小上限 (KB):</label>
+            <input type="number" id="target-size-kb" value="{{ default_size_kb | default(500) }}" min="50" max="10240" step="50">
+            <div class="preset-row">
+                <button type="button" class="preset-btn" data-size="500">500 KB</button>
+                <button type="button" class="preset-btn" data-size="1000">1 MB</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn btn-submit" id="submit-btn" disabled>開始批次壓縮</button>
+
+    <div class="progress-container hidden" id="progress-container">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-text" id="progress-text">處理進度: 0 / 0</div>
+    </div>
+
+    <div class="actions-header hidden" id="actions-header">
+        <h4 id="summary-title">處理結果</h4>
+        <button class="btn btn-success" id="download-zip-btn">一鍵下載全部 (ZIP)</button>
+    </div>
+
+    <ul class="result-list" id="result-list"></ul>
+    <p class="footer-note">單張上限 {{ max_upload_mb | default(100) }} MB；壓縮後的暫存檔案將於 {{ batch_ttl_minutes | default(30) }} 分鐘後自動清除。</p>
+</div>
+
+<section class="seo-section">
+    <h2>常用快捷功能</h2>
+    <div class="seo-links">
+        <a href="/">SizeCap 首頁</a>
+        <a href="/compress-to-500kb">圖片壓縮至 500KB 以下</a>
+        <a href="/compress-to-1mb">相片壓縮至 1MB 以下</a>
+        <a href="/batch-rename-jpg">圖片批次改名與轉存 JPG</a>
+    </div>
+    <h2>常見問題 (FAQ)</h2>
+    <div class="faq-item">
+        <strong>如何將大量相片一次壓縮到 500KB 或 1MB 以下？</strong>
+        直接拖曳多張圖片到 SizeCap 上傳區，設定目標大小上限（如 500 KB 或 1000 KB），系統會自動計算最佳 JPEG 畫質並於必要時調整尺寸，確保每張圖片都符合容量限制。
+    </div>
+    <div class="faq-item">
+        <strong>支援邊啲圖片格式？手機直向相片會唔會變橫向？</strong>
+        支援 JPG、PNG、WebP、BMP、GIF 及常見圖片格式，並會自動讀取 EXIF 方向資訊，確保手機直向相片壓縮後方向正確，透明 PNG 亦會自動補上白底轉為 JPG。
+    </div>
+    <div class="faq-item">
+        <strong>我上傳的圖片安全嗎？會保留幾耐？</strong>
+        每個批次都會存放在獨立暫存目錄，僅供你即時下載單張或 ZIP 壓縮檔，並會於 {{ batch_ttl_minutes | default(30) }} 分鐘後自動從伺服器清除。
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const fileCount = document.getElementById('file-count');
+    const prefixInput = document.getElementById('filename-prefix');
+    const targetSizeInput = document.getElementById('target-size-kb');
+    const subtitleText = document.getElementById('subtitle-text');
+    const submitBtn = document.getElementById('submit-btn');
+    const progressContainer = document.getElementById('progress-container');
+    const progressFill = document.getElementById('progress-fill');
+    const progressText = document.getElementById('progress-text');
+    const actionsHeader = document.getElementById('actions-header');
+    const summaryTitle = document.getElementById('summary-title');
+    const downloadZipBtn = document.getElementById('download-zip-btn');
+    const resultList = document.getElementById('result-list');
+
+    const IMAGE_EXT_REGEX = /\.(jpe?g|png|webp|bmp|gif|tiff?|avif)$/i;
+    const MAX_UPLOAD_MB = Number("{{ max_upload_mb | default(100) }}") || 100;
+    const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
+    let selectedFiles = [];
+    let processedFilenames = [];
+    let currentBatchId = '';
+    let isProcessing = false;
+
+    function generateBatchId() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return window.crypto.randomUUID();
+        }
+        return `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+    }
+
+    function formatSize(kb) {
+        if (kb >= 1024) {
+            return `${(kb / 1024).toFixed(2)} MB`;
+        }
+        return `${kb.toFixed(1)} KB`;
+    }
+
+    function getTargetSizeKb() {
+        const parsed = parseInt(targetSizeInput.value, 10);
+        if (Number.isNaN(parsed)) return 500;
+        return Math.min(10240, Math.max(50, parsed));
+    }
+
+    function updateSubtitle() {
+        const kb = getTargetSizeKb();
+        subtitleText.textContent = `支援大量圖片批次上傳壓縮。自動修正方向並轉存為 JPG，大小控制在 ${formatSize(kb)} 內。`;
+    }
+
+    function isImageFile(file) {
+        if (file.type && file.type.startsWith('image/')) {
+            return true;
+        }
+        return IMAGE_EXT_REGEX.test(file.name || '');
+    }
+
+    function setSelectedFiles(fileList) {
+        const allFiles = Array.from(fileList || []);
+        const validImages = allFiles.filter(isImageFile);
+        const skipped = allFiles.length - validImages.length;
+
+        selectedFiles = validImages;
+        if (selectedFiles.length > 0) {
+            fileCount.textContent = skipped > 0
+                ? `已選擇 ${selectedFiles.length} 張圖片（已略過 ${skipped} 個非圖片檔案）`
+                : `已選擇 ${selectedFiles.length} 張圖片`;
+            submitBtn.disabled = isProcessing;
+            submitBtn.textContent = '開始批次壓縮';
+        } else {
+            fileCount.textContent = skipped > 0 ? '未偵測到有效的圖片檔案' : '未選擇檔案';
+            submitBtn.disabled = true;
+            submitBtn.textContent = '開始批次壓縮';
+        }
+    }
+
+    function appendSuccessItem(data) {
+        const li = document.createElement('li');
+        li.className = 'result-item';
+
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'result-info';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'result-name';
+        nameEl.textContent = data.new_name;
+
+        const metaEl = document.createElement('div');
+        metaEl.className = 'result-meta';
+        const origKb = data.original_size_kb || 0;
+        const newKb = data.size_kb || 0;
+        const savedPct = origKb > 0 ? Math.round((1 - newKb / origKb) * 100) : 0;
+        const pctLabel = savedPct >= 0 ? `節省 ${savedPct}%` : `增加 ${Math.abs(savedPct)}%`;
+        metaEl.textContent = `${formatSize(origKb)} → ${formatSize(newKb)} (${pctLabel})`;
+
+        infoDiv.appendChild(nameEl);
+        infoDiv.appendChild(metaEl);
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'result-actions';
+
+        const dlLink = document.createElement('a');
+        dlLink.className = 'download-link';
+        dlLink.href = data.download_url;
+        dlLink.download = data.new_name;
+        dlLink.textContent = '下載';
+
+        const statusEl = document.createElement('span');
+        statusEl.className = 'status-ok';
+        statusEl.textContent = '✔ 成功';
+
+        actionsDiv.appendChild(dlLink);
+        actionsDiv.appendChild(statusEl);
+
+        li.appendChild(infoDiv);
+        li.appendChild(actionsDiv);
+        resultList.appendChild(li);
+    }
+
+    function appendErrorItem(filename, errorMessage) {
+        const li = document.createElement('li');
+        li.className = 'result-item';
+
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'result-info';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'result-name';
+        nameEl.textContent = filename;
+
+        const metaEl = document.createElement('div');
+        metaEl.className = 'result-meta';
+        metaEl.textContent = errorMessage || '處理失敗';
+
+        infoDiv.appendChild(nameEl);
+        infoDiv.appendChild(metaEl);
+
+        const statusEl = document.createElement('span');
+        statusEl.className = 'status-fail';
+        statusEl.textContent = '❌ 失敗';
+
+        li.appendChild(infoDiv);
+        li.appendChild(statusEl);
+        resultList.appendChild(li);
+    }
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            targetSizeInput.value = btn.dataset.size;
+            updateSubtitle();
+        });
+    });
+
+    targetSizeInput.addEventListener('change', () => {
+        targetSizeInput.value = getTargetSizeKb();
+        updateSubtitle();
+    });
+
+    dropZone.addEventListener('click', () => {
+        if (!isProcessing) fileInput.click();
+    });
+
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        if (!isProcessing) {
+            setSelectedFiles(e.dataTransfer.files);
+        }
+    });
+
+    fileInput.addEventListener('change', () => {
+        setSelectedFiles(fileInput.files);
+    });
+
+    submitBtn.addEventListener('click', async () => {
+        if (selectedFiles.length === 0 || isProcessing) return;
+
+        isProcessing = true;
+        currentBatchId = generateBatchId();
+        processedFilenames = [];
+
+        const prefix = prefixInput.value.trim();
+        const targetKb = getTargetSizeKb();
+        const total = selectedFiles.length;
+        let completed = 0;
+        let failed = 0;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = '壓縮進行中...';
+        progressContainer.classList.remove('hidden');
+        actionsHeader.classList.add('hidden');
+        resultList.innerHTML = '';
+        progressFill.style.width = '0%';
+        progressText.textContent = `處理進度: 0 / ${total} (0%)`;
+
+        for (let i = 0; i < total; i++) {
+            const file = selectedFiles[i];
+            if (file.size > MAX_UPLOAD_BYTES) {
+                failed++;
+                appendErrorItem(file.name, `檔案超過單張上限 (${MAX_UPLOAD_MB} MB)`);
+            } else {
+                const formData = new FormData();
+                formData.append('image', file);
+                formData.append('batch_id', currentBatchId);
+                formData.append('target_size_kb', String(targetKb));
+
+                if (prefix) {
+                    formData.append('prefix', prefix);
+                    formData.append('index', String(i + 1));
+                }
+
+                try {
+                    const response = await fetch('/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const payload = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        throw new Error(payload.error || `HTTP ${response.status}`);
+                    }
+                    processedFilenames.push(payload.new_name);
+                    appendSuccessItem(payload);
+                } catch (err) {
+                    failed++;
+                    appendErrorItem(file.name, err.message);
+                }
+            }
+
+            completed++;
+            const percent = Math.round((completed / total) * 100);
+            progressFill.style.width = `${percent}%`;
+            progressText.textContent = `處理進度: ${completed} / ${total} (${percent}%)`;
+        }
+
+        isProcessing = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = '重新壓縮目前檔案';
+
+        if (processedFilenames.length > 0) {
+            summaryTitle.textContent = failed > 0
+                ? `處理結果（成功 ${processedFilenames.length}，失敗 ${failed}）`
+                : `處理結果（共 ${processedFilenames.length} 張）`;
+            actionsHeader.classList.remove('hidden');
+        }
+    });
+
+    downloadZipBtn.addEventListener('click', async () => {
+        if (processedFilenames.length === 0 || !currentBatchId) return;
+
+        downloadZipBtn.disabled = true;
+        downloadZipBtn.textContent = '打包中...';
+
+        try {
+            const response = await fetch('/prepare_zip', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    batch_id: currentBatchId,
+                    filenames: processedFilenames
+                })
+            });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok || !payload.download_url) {
+                throw new Error(payload.error || `HTTP ${response.status}`);
+            }
+
+            const link = document.createElement('a');
+            link.style.display = 'none';
+            link.href = payload.download_url;
+            link.download = 'compressed_images.zip';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        } catch (err) {
+            alert(`ZIP 建立失敗: ${err.message}`);
+        } finally {
+            downloadZipBtn.disabled = false;
+            downloadZipBtn.textContent = '一鍵下載全部 (ZIP)';
+        }
+    });
+
+    updateSubtitle();
+});
+</script>
+</body>
+</html>
