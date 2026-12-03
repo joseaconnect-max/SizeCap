@@ -44,6 +44,14 @@ except ImportError:
     pdfium = None
     PDF_INPUT_ENABLED = False
 
+try:
+    from rembg import remove as rembg_remove, new_session as rembg_new_session
+    REMBG_AVAILABLE = True
+except Exception:
+    rembg_remove = None
+    rembg_new_session = None
+    REMBG_AVAILABLE = False
+
 AVIF_ENABLED = bool(features.check('avif')) or ('AVIF' in Image.SAVE)
 
 app = Flask(__name__)
@@ -62,6 +70,10 @@ GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '').strip()
 GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET', '').strip()
 GOOGLE_REDIRECT_URI = os.environ.get('GOOGLE_REDIRECT_URI', '').strip()
 ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', '').strip()
+REMBG_MODEL = os.environ.get('REMBG_MODEL', 'birefnet-general').strip() or 'birefnet-general'
+REMBG_MAX_CONCURRENCY = max(1, int(os.environ.get('REMBG_MAX_CONCURRENCY', 1)))
+REMBG_ACQUIRE_TIMEOUT = max(5.0, float(os.environ.get('REMBG_ACQUIRE_TIMEOUT', 60)))
+REMBG_MAX_DIM = max(256, int(os.environ.get('REMBG_MAX_DIM', 1600)))
 
 app.config['MAX_CONTENT_LENGTH'] = MAX_UPLOAD_MB * 1024 * 1024
 app.config['SESSION_COOKIE_HTTPONLY'] = True
@@ -203,7 +215,7 @@ def _record_payment_event(conn, user_id, email, plan, amount_usd, source, event_
         INSERT INTO payment_events (user_id, email, plan, amount_usd, source, event_name, created_at)
         VALUES (?, ?, ?, ?, ?, ?, ?)
         ''',
-        (user_id, email, plan, float(amount_usd or 0.0), source, event_name, datetime.now(timezone.utc).isoformat()),
+        (user_id, email or '', plan, float(amount_usd or 0.0), source, event_name, datetime.now(timezone.utc).isoformat()),
     )
 
 
@@ -324,6 +336,8 @@ def _build_account_payload(user):
         'capabilities': {
             'avif': AVIF_ENABLED,
             'pdf_input': PDF_INPUT_ENABLED,
+            'rembg': REMBG_AVAILABLE,
+            'rembg_model': REMBG_MODEL,
         },
     }
 
@@ -787,20 +801,61 @@ def _compress_png_to_target(img, target_size_bytes):
 
 _rembg_lock = threading.Lock()
 _rembg_session = None
+_rembg_concurrency_sem = threading.BoundedSemaphore(REMBG_MAX_CONCURRENCY)
+
+
+def _get_rembg_session():
+    if not REMBG_AVAILABLE or rembg_new_session is None:
+        return None
+    global _rembg_session
+    with _rembg_lock:
+        if _rembg_session is None:
+            _rembg_session = rembg_new_session(REMBG_MODEL)
+    return _rembg_session
+
+
+def _prepare_rembg_input_bytes(img_bytes):
+    """去背推論前先等比例縮細超大型圖片，降低 RAM 峰值並加快推論速度"""
+    try:
+        with Image.open(io.BytesIO(img_bytes)) as raw:
+            oriented = ImageOps.exif_transpose(raw)
+            if max(oriented.size) <= REMBG_MAX_DIM and oriented.format == 'PNG':
+                return img_bytes
+            resized = oriented.copy()
+            if max(resized.size) > REMBG_MAX_DIM:
+                resized.thumbnail((REMBG_MAX_DIM, REMBG_MAX_DIM), Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            resized.save(buf, format='PNG')
+            return buf.getvalue()
+    except Exception:
+        return img_bytes
 
 
 def _remove_background_bytes(img_bytes):
-    """使用 rembg 進行 AI 自動去背（延遲載入模型以節省啟動記憶體）"""
-    global _rembg_session
-    try:
-        from rembg import new_session, remove
-    except ImportError as exc:
-        raise RuntimeError(_msg('伺服器尚未安裝 AI 去背套件 (rembg)', 'AI background removal (rembg) is not installed on server')) from exc
+    """使用 rembg (BiRefNet) 進行高精準 AI 自動去背，回傳 (去背bytes, 排隊等待秒數)"""
+    if not REMBG_AVAILABLE or rembg_remove is None:
+        raise RuntimeError(_msg('伺服器尚未安裝 AI 去背套件 (rembg)', 'AI background removal (rembg) is not installed on server'))
 
-    with _rembg_lock:
-        if _rembg_session is None:
-            _rembg_session = new_session('u2net')
-        return remove(img_bytes, session=_rembg_session)
+    wait_start = time.monotonic()
+    acquired = _rembg_concurrency_sem.acquire(timeout=REMBG_ACQUIRE_TIMEOUT)
+    waited_seconds = time.monotonic() - wait_start
+    if not acquired:
+        raise RuntimeError(_msg('伺服器去背處理忙碌中，請稍後再試', 'Server background removal is busy, please try again shortly'))
+
+    try:
+        prepared_bytes = _prepare_rembg_input_bytes(img_bytes)
+        session = _get_rembg_session()
+        try:
+            cut_bytes = rembg_remove(
+                prepared_bytes,
+                session=session,
+                post_process_mask=False,
+            )
+        except TypeError:
+            cut_bytes = rembg_remove(prepared_bytes, session=session)
+        return cut_bytes, waited_seconds
+    finally:
+        _rembg_concurrency_sem.release()
 
 
 def _encode_gif_frames(frames, durations, loop_count, colors=128):
@@ -857,7 +912,6 @@ def _compress_gif_to_target(
         if len(data) <= target_size_bytes:
             return data
 
-    # 尺寸縮放，必要時每兩格抽一格並加倍時間維持播放速度
     frames = base_frames
     durations = base_durations
     scale = 0.8
@@ -959,8 +1013,22 @@ def compress_image(
     if output_format == 'avif' and not AVIF_ENABLED:
         raise RuntimeError(_msg('伺服器尚未啟用 AVIF 編碼支援', 'AVIF encoding is not enabled on this server'))
 
+    rembg_applied = False
+    fallback_notice = None
     if remove_bg:
-        img_data = _remove_background_bytes(img_data)
+        if REMBG_AVAILABLE:
+            img_data, waited_seconds = _remove_background_bytes(img_data)
+            rembg_applied = True
+            if waited_seconds >= 1.5:
+                fallback_notice = _msg(
+                    f'伺服器目前同時去背人數較多，已排隊等待約 {waited_seconds:.1f} 秒完成去背',
+                    f'High background-removal load; queued for ~{waited_seconds:.1f}s before processing'
+                )
+        else:
+            fallback_notice = _msg(
+                '伺服器尚未安裝 AI 去背套件 (rembg)，已改用一般壓縮',
+                'AI background removal (rembg) is not installed on server; standard compression applied'
+            )
 
     target_size_bytes = target_size_kb * 1024
     has_watermark = bool(str(watermark_text or '').strip() or watermark_logo_bytes)
@@ -981,7 +1049,6 @@ def compress_image(
         )
         fits_dimension = not max_dimension or max(raw_img.size) <= max_dimension
 
-        # 僅在格式、尺寸、方向皆符合且無去背/裁切/浮水印/需清除 EXIF 時直接保留原檔
         if (
             len(img_data) <= target_size_bytes
             and format_matches
@@ -991,14 +1058,14 @@ def compress_image(
             and not aspect_crop
             and not has_watermark
             and not has_sticker_fx
-            and not remove_bg
+            and not rembg_applied
             and (not strip_exif or not has_exif)
             and (output_format != 'jpg' or orig_mode in ('RGB', 'L'))
         ):
-            return img_data
+            return img_data, rembg_applied, fallback_notice
 
         if output_format == 'gif':
-            return _compress_gif_to_target(
+            gif_bytes = _compress_gif_to_target(
                 raw_img,
                 target_size_bytes,
                 max_dimension=max_dimension,
@@ -1008,6 +1075,7 @@ def compress_image(
                 watermark_pos=watermark_pos,
                 watermark_logo_bytes=watermark_logo_bytes,
             )
+            return gif_bytes, rembg_applied, fallback_notice
 
         exif_bytes = None
         if not strip_exif and output_format in ('jpg', 'webp') and has_exif:
@@ -1023,8 +1091,8 @@ def compress_image(
             img = _apply_watermark(img, watermark_text=watermark_text, watermark_pos=watermark_pos, watermark_logo_bytes=watermark_logo_bytes)
 
         if output_format == 'png':
-            return _compress_png_to_target(img, target_size_bytes)
-        return _compress_lossy_to_target(img, output_format, target_size_bytes, exif_bytes)
+            return _compress_png_to_target(img, target_size_bytes), rembg_applied, fallback_notice
+        return _compress_lossy_to_target(img, output_format, target_size_bytes, exif_bytes), rembg_applied, fallback_notice
 
 
 @app.after_request
@@ -1543,7 +1611,6 @@ def cancel_subscription():
 
     with get_db() as conn:
         if has_remaining_period:
-            # 取消自動續費，但保留 Pro 權益直至現有到期日
             conn.execute(
                 "UPDATE users SET subscription_status = 'canceled' WHERE id = ?",
                 (user['id'],),
@@ -1591,7 +1658,6 @@ def billing_webhook():
     data_attrs = (payload.get('data') or {}).get('attributes') or {}
     custom_data = meta.get('custom_data') or {}
 
-    # 解析 user_id 與 plan（優先使用結帳時帶入的帳號識別碼）
     raw_user_id = custom_data.get('user_id') or payload.get('user_id')
     plan = str(
         payload.get('plan')
@@ -1627,83 +1693,64 @@ def billing_webhook():
     if user_id is None and not EMAIL_PATTERN.match(email):
         return jsonify({'error': 'Missing user identifier (user_id or email)'}), 400
 
-    event_name = str(event_type or meta.get('event_name') or payload.get('event') or '').strip().lower()
-    immediate_revoke_events = (
-        'subscription_expired',
-        'order_refunded',
-        'charge.refunded',
-    )
-    cancel_renewal_events = (
-        'subscription_cancelled',
-        'customer.subscription.deleted',
-    )
+    with get_db() as conn:
+        target_row = (
+            conn.execute('SELECT id, email, plan, subscription_expires_at FROM users WHERE id = ?', (user_id,)).fetchone()
+            if user_id is not None
+            else conn.execute('SELECT id, email, plan, subscription_expires_at FROM users WHERE email = ?', (email,)).fetchone()
+        )
+        if not target_row:
+            return jsonify({'error': 'User not found'}), 404
 
-    if event_name in immediate_revoke_events or plan == 'free':
-        with get_db() as conn:
-            if user_id is not None:
-                conn.execute(
-                    "UPDATE users SET plan = 'free', subscription_status = 'canceled', subscription_expires_at = NULL WHERE id = ?",
-                    (user_id,),
-                )
-            else:
-                conn.execute(
-                    "UPDATE users SET plan = 'free', subscription_status = 'canceled', subscription_expires_at = NULL WHERE email = ?",
-                    (email,),
-                )
-            _record_payment_event(conn, user_id, email, 'free', 0.0, 'stripe' if stripe_sig else 'webhook', event_name or 'canceled')
-        return jsonify({'ok': True, 'user_id': user_id, 'email': email, 'plan': 'free'}), 200
+        resolved_uid = target_row['id']
+        resolved_email = target_row['email']
+        event_name = str(event_type or meta.get('event_name') or payload.get('event') or '').strip().lower()
+        immediate_revoke_events = ('subscription_expired', 'order_refunded', 'charge.refunded')
+        cancel_renewal_events = ('subscription_cancelled', 'customer.subscription.deleted')
+        source_name = 'stripe' if stripe_sig else 'webhook'
 
-    if event_name in cancel_renewal_events:
-        now_utc = datetime.now(timezone.utc)
-        with get_db() as conn:
-            row = (
-                conn.execute('SELECT id, email, plan, subscription_expires_at FROM users WHERE id = ?', (user_id,)).fetchone()
-                if user_id is not None
-                else conn.execute('SELECT id, email, plan, subscription_expires_at FROM users WHERE email = ?', (email,)).fetchone()
+        if event_name in immediate_revoke_events or plan == 'free':
+            conn.execute(
+                "UPDATE users SET plan = 'free', subscription_status = 'canceled', subscription_expires_at = NULL WHERE id = ?",
+                (resolved_uid,),
             )
-            if not row:
-                return jsonify({'error': 'User not found'}), 404
-            exp = _parse_iso_datetime(row['subscription_expires_at'])
-            if row['plan'] in PRO_PLANS and exp and exp > now_utc:
-                conn.execute("UPDATE users SET subscription_status = 'canceled' WHERE id = ?", (row['id'],))
-                resulting_plan = row['plan']
+            _record_payment_event(conn, resolved_uid, resolved_email, 'free', 0.0, source_name, event_name or 'canceled')
+            return jsonify({'ok': True, 'user_id': resolved_uid, 'email': resolved_email, 'plan': 'free'}), 200
+
+        if event_name in cancel_renewal_events:
+            now_utc = datetime.now(timezone.utc)
+            exp = _parse_iso_datetime(target_row['subscription_expires_at'])
+            if target_row['plan'] in PRO_PLANS and exp and exp > now_utc:
+                conn.execute("UPDATE users SET subscription_status = 'canceled' WHERE id = ?", (resolved_uid,))
+                resulting_plan = target_row['plan']
             else:
                 conn.execute(
                     "UPDATE users SET plan = 'free', subscription_status = 'canceled', subscription_expires_at = NULL WHERE id = ?",
-                    (row['id'],),
+                    (resolved_uid,),
                 )
                 resulting_plan = 'free'
-            _record_payment_event(conn, row['id'], row['email'], resulting_plan, 0.0, 'stripe' if stripe_sig else 'webhook', event_name)
-        return jsonify({'ok': True, 'user_id': user_id, 'email': email, 'plan': resulting_plan}), 200
+            _record_payment_event(conn, resolved_uid, resolved_email, resulting_plan, 0.0, source_name, event_name)
+            return jsonify({'ok': True, 'user_id': resolved_uid, 'email': resolved_email, 'plan': resulting_plan}), 200
 
-    if plan not in PRO_PLANS:
-        plan = 'pro_monthly'
+        if plan not in PRO_PLANS:
+            plan = 'pro_monthly'
 
-    expires_at = (datetime.now(timezone.utc) + timedelta(days=PLANS[plan]['duration_days'])).isoformat()
-    with get_db() as conn:
-        if user_id is not None:
-            cur = conn.execute(
-                "UPDATE users SET plan = ?, subscription_status = 'active', subscription_expires_at = ? WHERE id = ?",
-                (plan, expires_at, user_id),
-            )
-        else:
-            cur = conn.execute(
-                "UPDATE users SET plan = ?, subscription_status = 'active', subscription_expires_at = ? WHERE email = ?",
-                (plan, expires_at, email),
-            )
-        if cur.rowcount == 0:
-            return jsonify({'error': 'User not found'}), 404
+        expires_at = (datetime.now(timezone.utc) + timedelta(days=PLANS[plan]['duration_days'])).isoformat()
+        conn.execute(
+            "UPDATE users SET plan = ?, subscription_status = 'active', subscription_expires_at = ? WHERE id = ?",
+            (plan, expires_at, resolved_uid),
+        )
         _record_payment_event(
             conn,
-            user_id,
-            email,
+            resolved_uid,
+            resolved_email,
             plan,
             PLANS[plan]['price_usd'],
-            'stripe' if stripe_sig else 'webhook',
+            source_name,
             event_name or 'payment_succeeded',
         )
 
-    return jsonify({'ok': True, 'user_id': user_id, 'email': email, 'plan': plan, 'expires_at': expires_at}), 200
+    return jsonify({'ok': True, 'user_id': resolved_uid, 'email': resolved_email, 'plan': plan, 'expires_at': expires_at}), 200
 
 
 @app.route('/upload', methods=['POST'])
@@ -1840,6 +1887,8 @@ def upload_file():
         }), 413
 
     original_size_kb = len(img_data) / 1024
+    rembg_applied = False
+    notice = None
 
     try:
         if is_pdf_input:
@@ -1849,7 +1898,7 @@ def upload_file():
                 max_dimension=max_dimension,
             )
         else:
-            compressed_bytes = compress_image(
+            compressed_bytes, rembg_applied, notice = compress_image(
                 img_data,
                 target_size_kb=target_size_kb,
                 output_format=output_format,
@@ -1885,6 +1934,9 @@ def upload_file():
         'new_name': new_filename,
         'output_format': output_format,
         'exif_stripped': strip_exif,
+        'rembg_available': REMBG_AVAILABLE,
+        'rembg_applied': rembg_applied,
+        'notice': notice,
         'original_size_kb': round(original_size_kb, 2),
         'size_kb': round(new_size_kb, 2),
         'target_size_kb': target_size_kb,
@@ -1915,7 +1967,6 @@ def _build_batch_zip(batch_dir, filenames):
     tmp_zip_path = os.path.join(batch_dir, f'.{zip_filename}.{uuid.uuid4().hex[:8]}.tmp')
     added_count = 0
 
-    # JPG 已屬於高壓縮格式，使用 ZIP_STORED 可大幅提升打包速度且省去無謂 CPU 消耗
     try:
         with zipfile.ZipFile(tmp_zip_path, 'w', zipfile.ZIP_STORED) as zf:
             for fname in filenames:
