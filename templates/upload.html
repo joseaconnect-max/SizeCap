@@ -69,8 +69,9 @@
 
             <div class="tool-card">
                 <div class="tool-topbar">
-                    <div class="window-dots">
-                        <span></span><span></span><span></span>
+                    <div class="studio-title">
+                        <span class="studio-dot"></span>
+                        <span>Pixion Studio</span>
                     </div>
                     <div class="tool-status">
                         <span class="pulse-dot"></span>
@@ -81,7 +82,7 @@
                 <div class="tool-body">
                     <div class="workspace-status-bar">
                         <div class="quota-inline">
-                            <span id="quota-text">免費版：今日剩餘 15 / 15 張 · 單批最多 5 張 · 單檔上限 10 MB</span>
+                            <span id="quota-text">免費版：今日剩餘 10 / 10 張 · 單批最多 3 張 · 單檔上限 5 MB</span>
                             <a class="quota-link" id="quota-upgrade-btn" data-i18n="upgradeLink">升級 Pro (50% OFF)</a>
                         </div>
                         <label class="local-mode-chip local-mode-bar" for="local-mode-checkbox" title="Zero-Upload Local Mode">
@@ -156,9 +157,9 @@
                                 <div class="platform-pill-row" id="platform-pill-row">
                                     <button type="button" class="platform-pill active" data-preset="daily_500" data-i18n="presetDaily500">日常壓縮 ≤500KB</button>
                                     <button type="button" class="platform-pill" data-preset="form" data-i18n="presetForm">表單上傳 ≤200KB</button>
-                                    <button type="button" class="platform-pill" data-preset="ecommerce" data-i18n="presetEcommerce">網店商品 1:1</button>
+                                    <button type="button" class="platform-pill" data-preset="ecommerce" data-i18n="presetEcommerce">網店商品 1:1 (PRO)</button>
                                     <button type="button" class="platform-pill" data-preset="sticker" data-i18n="presetSticker">WhatsApp / Signal 貼圖</button>
-                                    <button type="button" class="platform-pill" data-preset="merge_pdf" data-i18n="presetMergePdf">合併 PDF</button>
+                                    <button type="button" class="platform-pill" data-preset="merge_pdf" data-i18n="presetMergePdf">合併 PDF (免費≤3頁)</button>
                                     <button type="button" class="platform-pill" data-preset="custom" data-i18n="presetCustom">自訂參數 ⚙</button>
                                 </div>
                             </div>
@@ -191,7 +192,7 @@
                                                 <option value="avif" data-i18n="fmtAvif">AVIF（極致壓縮・比 WebP 更細）</option>
                                                 <option value="png" data-i18n="fmtPng">PNG（保留透明背景・調色盤壓縮）</option>
                                                 <option value="gif" data-i18n="fmtGif">GIF（保留動態影格壓縮）</option>
-                                                <option value="pdf" data-i18n="fmtPdf">PDF（多張壓縮並合併成單一 PDF）</option>
+                                                <option value="pdf" data-i18n="fmtPdf">PDF（多張壓縮並合併成單一 PDF・免費≤3頁）</option>
                                             </select>
                                         </div>
                                     </div>
@@ -201,9 +202,9 @@
                                             <option value="original" data-i18n="geoOriginal">保持原圖比例（僅必要時縮放）</option>
                                             <option value="max1600" data-i18n="geoMax1600">長邊限制 ≤ 1600 px</option>
                                             <option value="max1200" data-i18n="geoMax1200">長邊限制 ≤ 1200 px</option>
-                                            <option value="sq1000" data-i18n="geoSq1000">1:1 正方形置中補白 (1000×1000)</option>
-                                            <option value="sq600" data-i18n="geoSq600">1:1 護照證件尺寸 (600×600)</option>
-                                            <option value="sq512" data-i18n="geoSq512">1:1 WhatsApp / Signal 貼圖 (512×512)</option>
+                                            <option value="sq1000" data-i18n="geoSq1000">1:1 正方形置中補白 (1000×1000) [PRO]</option>
+                                            <option value="sq600" data-i18n="geoSq600">1:1 護照證件尺寸 (600×600) [PRO]</option>
+                                            <option value="sq512" data-i18n="geoSq512">1:1 WhatsApp / Signal 貼圖 (512×512) [PRO]</option>
                                             <option value="crop_1x1" data-i18n="geoCrop1x1">1:1 正方形填滿裁切 (1000×1000)</option>
                                             <option value="crop_4x5" data-i18n="geoCrop4x5">4:5 IG 貼文填滿裁切 (1080×1350)</option>
                                             <option value="crop_9x16" data-i18n="geoCrop9x16">9:16 限動／Reels 裁切 (1080×1920)</option>
@@ -211,8 +212,8 @@
                                         </select>
                                     </div>
                                     <div class="input-group">
-                                        <label for="filename-prefix" data-i18n="labelPrefix">自定義檔案名稱 (選填)</label>
-                                        <input type="text" id="filename-prefix" data-i18n-placeholder="placeholderPrefix" placeholder="例如 30ann → 30ann_1.jpg（留空用原檔名）">
+                                        <label for="filename-prefix" data-i18n="labelPrefix">自定義檔案名稱批次自動編號 (PRO)</label>
+                                        <input type="text" id="filename-prefix" data-i18n-placeholder="placeholderPrefix" placeholder="例如 30ann → 30ann_1.jpg（PRO 專屬，留空用原檔名）">
                                     </div>
                                 </div>
 
@@ -221,18 +222,19 @@
                                         <label for="sticker-caption" data-i18n="labelStickerCaption">貼圖粗體大字（選填）</label>
                                         <input type="text" id="sticker-caption" maxlength="30" data-i18n-placeholder="placeholderStickerCaption" placeholder="例如：收到！ / OK / 多謝">
                                     </div>
-                                    <div class="privacy-toggle-box" style="margin-top: 0; background: #f8fafc; border-color: var(--border);">
-                                        <label class="privacy-label" for="sticker-outline-checkbox" style="color: var(--text);">
+                                    <div class="pro-feature-box" style="margin-top: 0;">
+                                        <label class="privacy-label" for="sticker-outline-checkbox" style="color: #312e81;">
                                             <input type="checkbox" id="sticker-outline-checkbox">
                                             <span data-i18n="stickerOutlineLabel">自動加上貼圖白色外框描邊（配合透明 PNG／去背圖效果最佳）</span>
                                         </label>
+                                        <span class="pro-tag-pill">PRO</span>
                                     </div>
                                     <div class="input-group">
-                                        <label for="watermark-text" data-i18n="labelWatermarkText">文字浮水印防盜（選填）</label>
-                                        <input type="text" id="watermark-text" maxlength="60" data-i18n-placeholder="placeholderWatermark" placeholder="例如 @MyShop（留空不加）">
+                                        <label for="watermark-text" data-i18n="labelWatermarkText">文字浮水印防盜 (PRO)</label>
+                                        <input type="text" id="watermark-text" maxlength="60" data-i18n-placeholder="placeholderWatermark" placeholder="例如 @MyShop（PRO 專屬，留空不加）">
                                     </div>
                                     <div class="input-group">
-                                        <label for="watermark-pos" data-i18n="labelWatermarkPos">浮水印位置與 Logo（Pro）</label>
+                                        <label for="watermark-pos" data-i18n="labelWatermarkPos">浮水印位置與 Logo (PRO)</label>
                                         <div class="watermark-row">
                                             <select id="watermark-pos">
                                                 <option value="bottom_right" data-i18n="wmBottomRight">右下角</option>
@@ -365,7 +367,7 @@
             <div class="section-header">
                 <span class="section-eyebrow" data-i18n="pricingEyebrow">TRANSPARENT PRICING</span>
                 <h2 data-i18n="pricingTitle">透明價格 — 坊間價格再平一半</h2>
-                <p data-i18n="pricingSub">同級工具坊間普遍收費 $9.90/月（$79/年），Pixion 直接半價優惠。</p>
+                <p data-i18n="pricingSub">同級工具坊間普遍收費 $11.90/月（$79/年），Pixion 直接半價優惠。</p>
             </div>
 
             <div class="pricing-grid">
@@ -376,10 +378,10 @@
                         <span class="price-now">$0</span>
                     </div>
                     <ul class="plan-features">
-                        <li data-i18n="planFreeF1">每次最多 5 張圖片</li>
-                        <li data-i18n="planFreeF2">每日限額 15 張</li>
-                        <li data-i18n="planFreeF3">單張上限 10 MB</li>
-                        <li data-i18n="planFreeF4">批次改名與 ZIP 下載</li>
+                        <li data-i18n="planFreeF1">每次最多 3 張圖片</li>
+                        <li data-i18n="planFreeF2">每日限額 10 張</li>
+                        <li data-i18n="planFreeF3">單張上限 5 MB</li>
+                        <li data-i18n="planFreeF4">基礎壓縮、轉檔與最多 3 頁合併 PDF</li>
                     </ul>
                     <button type="button" class="btn btn-outline" id="btn-plan-free" data-i18n="btnFreeStart">立即免費使用</button>
                 </div>
@@ -391,13 +393,13 @@
                     <div class="price-row">
                         <span class="price-old">$7.90</span>
                         <span class="price-now">$3.90</span>
-                        <span class="price-period" data-i18n="perOnce">/ 7 天一次性</span>
+                        <span class="price-period" data-i18n="perOnce">/ 7 天</span>
                     </div>
                     <ul class="plan-features">
                         <li data-i18n="proF1">每次無限張數批次上傳</li>
                         <li data-i18n="proF2">每日無限次壓縮配額</li>
                         <li data-i18n="proF3">單張大檔上限高達 100 MB</li>
-                        <li data-i18n="passF4">含 Logo 浮水印與合併 PDF</li>
+                        <li data-i18n="passF4">含批次改名、1:1 補白、浮水印、AI 去背與無限頁 PDF</li>
                     </ul>
                     <button type="button" class="btn btn-outline" id="btn-plan-pass7d" data-i18n="btnBuyPass7d">以 $3.90 購買 7 天通行證</button>
                 </div>
@@ -407,17 +409,17 @@
                     <h3 data-i18n="planMonthlyTitle">Pro 專業月費</h3>
                     <p class="plan-desc" data-i18n="planMonthlyDesc">適合網店上架、日常辦公與高頻率處理需求。</p>
                     <div class="price-row">
-                        <span class="price-old">$9.90</span>
-                        <span class="price-now">$4.90</span>
+                        <span class="price-old">$11.90</span>
+                        <span class="price-now">$5.90</span>
                         <span class="price-period" data-i18n="perMonth">/ 月</span>
                     </div>
                     <ul class="plan-features">
                         <li data-i18n="proF1">每次無限張數批次上傳</li>
                         <li data-i18n="proF2">每日無限次壓縮配額</li>
                         <li data-i18n="proF3">單張大檔上限高達 100 MB</li>
-                        <li data-i18n="proF4">高速優先處理與商業授權</li>
+                        <li data-i18n="proF4">解鎖全部 Pro 商業工具與優先高速處理</li>
                     </ul>
-                    <button type="button" class="btn" id="btn-plan-monthly" data-i18n="btnSubscribeMonthly">以 $4.90/月 訂閱</button>
+                    <button type="button" class="btn" id="btn-plan-monthly" data-i18n="btnSubscribeMonthly">以 $5.90/月 訂閱</button>
                 </div>
 
                 <div class="pricing-card featured">
@@ -433,7 +435,7 @@
                         <li data-i18n="proF1">每次無限張數批次上傳</li>
                         <li data-i18n="proF2">每日無限次壓縮配額</li>
                         <li data-i18n="proF3">單張大檔上限高達 100 MB</li>
-                        <li data-i18n="proF4">高速優先處理與商業授權</li>
+                        <li data-i18n="proF4">解鎖全部 Pro 商業工具與優先高速處理</li>
                         <li data-i18n="proF5">所有未來新功能免費升級</li>
                     </ul>
                     <button type="button" class="btn btn-success" id="btn-plan-yearly" data-i18n="btnSubscribeYearly">以 $39/年 訂閱（最省）</button>
@@ -441,7 +443,7 @@
             </div>
 
             <div class="pricing-trust-bar">
-                <span data-i18n="trustGuarantee">✔ 7 天無條件退款保證</span>
+                <span data-i18n="trustGuarantee">✔ 付款後即時開通 Pro 權限</span>
                 <span>·</span>
                 <span data-i18n="trustCancel">✔ 隨時一鍵取消續訂</span>
                 <span>·</span>
@@ -468,7 +470,7 @@
                 </details>
                 <details class="faq-details">
                     <summary data-i18n="faq3Q">訂閱後可以隨時取消嗎？</summary>
-                    <div class="faq-answer" data-i18n="faq3A">可以！登入後點擊右上角帳號徽章，隨時可以一鍵取消訂閱或切換方案。</div>
+                    <div class="faq-answer" data-i18n="faq3A">可以！登入後點擊右上角帳號徽章，隨時可以一鍵取消自動續費，確保不會再被扣款。所有已付款方案均不設退款，取消後你的 Pro 權益仍可使用至現有到期日為止。</div>
                 </details>
             </div>
         </div>
@@ -601,21 +603,9 @@
 
         <div class="form-stack">
             <button type="button" class="btn btn-outline" id="sub-choose-pass7d" data-i18n="btnBuyPass7d">以 $3.90 購買 7 天通行證</button>
-            <button type="button" class="btn" id="sub-choose-monthly" data-i18n="btnSubscribeMonthly">以 $4.90/月 訂閱</button>
+            <button type="button" class="btn" id="sub-choose-monthly" data-i18n="btnSubscribeMonthly">以 $5.90/月 訂閱</button>
             <button type="button" class="btn btn-success" id="sub-choose-yearly" data-i18n="btnSubscribeYearly">以 $39/年 訂閱（最省）</button>
             <button type="button" class="btn btn-danger-outline hidden" id="sub-cancel-btn" data-i18n="btnCancelSub">取消 Pro 訂閱（降回免費版）</button>
-        </div>
-
-        <div class="api-key-box hidden" id="api-key-box">
-            <div class="api-key-header">
-                <strong data-i18n="apiKeyTitle">Developer API Key (Pro)</strong>
-                <div class="api-key-actions">
-                    <button type="button" class="text-link-btn" id="copy-api-key-btn" data-i18n="btnCopy">複製</button>
-                    <button type="button" class="text-link-btn" id="rotate-api-key-btn" data-i18n="btnRotateKey">重新產生</button>
-                </div>
-            </div>
-            <code class="api-key-code" id="api-key-value">—</code>
-            <span class="helper-hint" data-i18n="apiKeyHint">於 POST /upload 加入 Header: X-API-Key 即可程式化批次壓縮</span>
         </div>
     </div>
 </div>

@@ -51,7 +51,7 @@ app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
 # 可透過環境變數調整限制與暫存時間
 MAX_UPLOAD_MB = int(os.environ.get('MAX_UPLOAD_MB', 100))
-FREE_UPLOAD_MB = int(os.environ.get('FREE_UPLOAD_MB', min(10, MAX_UPLOAD_MB)))
+FREE_UPLOAD_MB = int(os.environ.get('FREE_UPLOAD_MB', min(5, MAX_UPLOAD_MB)))
 BATCH_TTL_SECONDS = int(os.environ.get('BATCH_TTL_SECONDS', 1800))  # 預設 30 分鐘自動清除
 RATE_LIMIT_PER_MINUTE = int(os.environ.get('RATE_LIMIT_PER_MINUTE', 300))
 ALLOW_DEMO_BILLING = os.environ.get('ALLOW_DEMO_BILLING', 'true').lower() == 'true'
@@ -84,14 +84,16 @@ PRO_PLANS = ('pro_pass_7d', 'pro_monthly', 'pro_yearly')
 PLANS = {
     'free': {
         'max_upload_mb': FREE_UPLOAD_MB,
-        'max_batch_files': 5,
-        'daily_limit': 15,
+        'max_batch_files': 3,
+        'max_pdf_merge_pages': 3,
+        'daily_limit': 10,
         'price_usd': 0.0,
         'market_price_usd': 0.0,
     },
     'pro_pass_7d': {
         'max_upload_mb': MAX_UPLOAD_MB,
         'max_batch_files': None,
+        'max_pdf_merge_pages': None,
         'daily_limit': None,
         'price_usd': 3.90,
         'market_price_usd': 7.90,
@@ -101,15 +103,17 @@ PLANS = {
     'pro_monthly': {
         'max_upload_mb': MAX_UPLOAD_MB,
         'max_batch_files': None,
+        'max_pdf_merge_pages': None,
         'daily_limit': None,
-        'price_usd': 4.90,
-        'market_price_usd': 9.90,
+        'price_usd': 5.90,
+        'market_price_usd': 11.90,
         'duration_days': 30,
         'checkout_url': os.environ.get('CHECKOUT_URL_MONTHLY', '').strip(),
     },
     'pro_yearly': {
         'max_upload_mb': MAX_UPLOAD_MB,
         'max_batch_files': None,
+        'max_pdf_merge_pages': None,
         'daily_limit': None,
         'price_usd': 39.00,
         'market_price_usd': 79.00,
@@ -191,10 +195,6 @@ def init_db():
                 created_at TEXT NOT NULL
             )
         ''')
-        try:
-            conn.execute('ALTER TABLE users ADD COLUMN api_key TEXT')
-        except sqlite3.OperationalError:
-            pass
 
 
 def _record_payment_event(conn, user_id, email, plan, amount_usd, source, event_name):
@@ -222,43 +222,37 @@ def _get_today_str():
     return datetime.now(timezone.utc).strftime('%Y-%m-%d')
 
 
-def _extract_api_key_from_request():
-    api_key = request.headers.get('X-API-Key', '').strip()
-    if api_key:
-        return api_key
-    auth_header = request.headers.get('Authorization', '').strip()
-    if auth_header.lower().startswith('bearer '):
-        return auth_header[7:].strip()
-    return ''
+def _parse_iso_datetime(iso_str):
+    if not iso_str:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(iso_str))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt
+    except ValueError:
+        return None
 
 
-def _get_current_user(allow_api_key=False):
+def _get_current_user():
     user_id = session.get('user_id')
-    api_key = _extract_api_key_from_request() if (not user_id and allow_api_key) else ''
-    if not user_id and not api_key:
+    if not user_id:
         return None
     with get_db() as conn:
-        if user_id:
-            row = conn.execute('SELECT * FROM users WHERE id = ?', (user_id,)).fetchone()
-        else:
-            row = conn.execute('SELECT * FROM users WHERE api_key = ?', (api_key,)).fetchone()
+        row = conn.execute('SELECT * FROM users WHERE id = ?', (user_id,)).fetchone()
         if not row:
-            if user_id:
-                session.pop('user_id', None)
+            session.pop('user_id', None)
             return None
         user = dict(row)
         if user['plan'] != 'free' and user.get('subscription_expires_at'):
-            try:
-                exp = datetime.fromisoformat(user['subscription_expires_at'])
-                if exp < datetime.now(timezone.utc):
-                    conn.execute(
-                        "UPDATE users SET plan = 'free', subscription_status = 'expired' WHERE id = ?",
-                        (user['id'],),
-                    )
-                    user['plan'] = 'free'
-                    user['subscription_status'] = 'expired'
-            except ValueError:
-                pass
+            exp = _parse_iso_datetime(user['subscription_expires_at'])
+            if exp and exp < datetime.now(timezone.utc):
+                conn.execute(
+                    "UPDATE users SET plan = 'free', subscription_status = 'expired' WHERE id = ?",
+                    (user['id'],),
+                )
+                user['plan'] = 'free'
+                user['subscription_status'] = 'expired'
         return user
 
 
@@ -306,13 +300,14 @@ def _build_account_payload(user):
             'name': user['name'],
             'plan': plan_key,
             'is_pro': is_pro,
+            'will_renew': bool(is_pro and user['subscription_status'] == 'active'),
             'subscription_status': user['subscription_status'],
             'subscription_expires_at': user['subscription_expires_at'],
-            'api_key': user.get('api_key') if is_pro else None,
         } if user else None,
         'limits': {
             'max_upload_mb': plan_cfg['max_upload_mb'],
             'max_batch_files': plan_cfg['max_batch_files'],
+            'max_pdf_merge_pages': plan_cfg.get('max_pdf_merge_pages'),
             'daily_limit': daily_limit,
             'daily_used': daily_used,
             'daily_remaining': daily_remaining,
@@ -331,6 +326,7 @@ def _build_account_payload(user):
             'pdf_input': PDF_INPUT_ENABLED,
         },
     }
+
 
 _cleanup_lock = threading.Lock()
 _last_cleanup_at = 0.0
@@ -1459,21 +1455,6 @@ def reset_password():
     }), 200
 
 
-@app.route('/api/api_key/rotate', methods=['POST'])
-def rotate_api_key():
-    user = _get_current_user()
-    if not user:
-        return jsonify({'error': _msg('請先登入', 'Please log in first')}), 401
-    if user.get('plan') not in PRO_PLANS:
-        return jsonify({'error': _msg('API Key 僅限 Pro 訂閱會員使用', 'API Key is available for Pro subscribers only')}), 403
-
-    new_key = f"sc_live_{secrets.token_hex(16)}"
-    with get_db() as conn:
-        conn.execute('UPDATE users SET api_key = ? WHERE id = ?', (new_key, user['id']))
-    updated_user = _get_current_user()
-    return jsonify(_build_account_payload(updated_user)), 200
-
-
 def _append_checkout_params(checkout_url, user, plan):
     """將登入會員的 ID、Email 與方案帶入外部結帳連結，避免付款電郵與帳號電郵不同時無法對帳"""
     parts = urlsplit(checkout_url)
@@ -1556,12 +1537,24 @@ def cancel_subscription():
     if not user:
         return jsonify({'error': _msg('請先登入', 'Please log in first')}), 401
 
+    now_utc = datetime.now(timezone.utc)
+    exp = _parse_iso_datetime(user.get('subscription_expires_at'))
+    has_remaining_period = user.get('plan') in PRO_PLANS and exp is not None and exp > now_utc
+
     with get_db() as conn:
-        conn.execute(
-            "UPDATE users SET plan = 'free', subscription_status = 'canceled', subscription_expires_at = NULL WHERE id = ?",
-            (user['id'],),
-        )
-        _record_payment_event(conn, user['id'], user['email'], 'free', 0.0, 'user', 'canceled')
+        if has_remaining_period:
+            # 取消自動續費，但保留 Pro 權益直至現有到期日
+            conn.execute(
+                "UPDATE users SET subscription_status = 'canceled' WHERE id = ?",
+                (user['id'],),
+            )
+            _record_payment_event(conn, user['id'], user['email'], user['plan'], 0.0, 'user', 'canceled_at_period_end')
+        else:
+            conn.execute(
+                "UPDATE users SET plan = 'free', subscription_status = 'canceled', subscription_expires_at = NULL WHERE id = ?",
+                (user['id'],),
+            )
+            _record_payment_event(conn, user['id'], user['email'], 'free', 0.0, 'user', 'canceled')
 
     updated_user = _get_current_user()
     return jsonify(_build_account_payload(updated_user)), 200
@@ -1635,15 +1628,17 @@ def billing_webhook():
         return jsonify({'error': 'Missing user identifier (user_id or email)'}), 400
 
     event_name = str(event_type or meta.get('event_name') or payload.get('event') or '').strip().lower()
-    cancel_events = (
-        'subscription_cancelled',
+    immediate_revoke_events = (
         'subscription_expired',
         'order_refunded',
-        'customer.subscription.deleted',
         'charge.refunded',
     )
+    cancel_renewal_events = (
+        'subscription_cancelled',
+        'customer.subscription.deleted',
+    )
 
-    if event_name in cancel_events or plan == 'free':
+    if event_name in immediate_revoke_events or plan == 'free':
         with get_db() as conn:
             if user_id is not None:
                 conn.execute(
@@ -1657,6 +1652,29 @@ def billing_webhook():
                 )
             _record_payment_event(conn, user_id, email, 'free', 0.0, 'stripe' if stripe_sig else 'webhook', event_name or 'canceled')
         return jsonify({'ok': True, 'user_id': user_id, 'email': email, 'plan': 'free'}), 200
+
+    if event_name in cancel_renewal_events:
+        now_utc = datetime.now(timezone.utc)
+        with get_db() as conn:
+            row = (
+                conn.execute('SELECT id, email, plan, subscription_expires_at FROM users WHERE id = ?', (user_id,)).fetchone()
+                if user_id is not None
+                else conn.execute('SELECT id, email, plan, subscription_expires_at FROM users WHERE email = ?', (email,)).fetchone()
+            )
+            if not row:
+                return jsonify({'error': 'User not found'}), 404
+            exp = _parse_iso_datetime(row['subscription_expires_at'])
+            if row['plan'] in PRO_PLANS and exp and exp > now_utc:
+                conn.execute("UPDATE users SET subscription_status = 'canceled' WHERE id = ?", (row['id'],))
+                resulting_plan = row['plan']
+            else:
+                conn.execute(
+                    "UPDATE users SET plan = 'free', subscription_status = 'canceled', subscription_expires_at = NULL WHERE id = ?",
+                    (row['id'],),
+                )
+                resulting_plan = 'free'
+            _record_payment_event(conn, row['id'], row['email'], resulting_plan, 0.0, 'stripe' if stripe_sig else 'webhook', event_name)
+        return jsonify({'ok': True, 'user_id': user_id, 'email': email, 'plan': resulting_plan}), 200
 
     if plan not in PRO_PLANS:
         plan = 'pro_monthly'
@@ -1696,7 +1714,7 @@ def upload_file():
 
     maybe_cleanup_expired_batches()
 
-    user = _get_current_user(allow_api_key=True)
+    user = _get_current_user()
     plan_key = user['plan'] if user and user['plan'] in PLANS else 'free'
     plan_cfg = PLANS[plan_key]
     identity = _usage_identity(user)
@@ -1742,9 +1760,23 @@ def upload_file():
     if aspect_crop not in ASPECT_CROP_TARGETS:
         aspect_crop = ''
 
-    if remove_bg and plan_key not in PRO_PLANS:
+    is_pro = plan_key in PRO_PLANS
+
+    if remove_bg and not is_pro:
         return jsonify({
             'error': _msg('AI 自動去背為 Pro 專屬功能', 'AI background removal is a Pro feature'),
+            'code': 'PRO_FEATURE_REQUIRED',
+        }), 403
+
+    if square_pad and not is_pro:
+        return jsonify({
+            'error': _msg('1:1 正方形置中補白為 Pro 專屬功能（網店商品推薦）', '1:1 square white padding is a Pro feature'),
+            'code': 'PRO_FEATURE_REQUIRED',
+        }), 403
+
+    if sticker_outline and not is_pro:
+        return jsonify({
+            'error': _msg('貼圖白色外框描邊為 Pro 專屬功能', 'Sticker white outline is a Pro feature'),
             'code': 'PRO_FEATURE_REQUIRED',
         }), 403
 
@@ -1755,12 +1787,12 @@ def upload_file():
 
     watermark_logo_bytes = None
     logo_file = request.files.get('watermark_logo')
+    if (watermark_text or (logo_file and logo_file.filename)) and not is_pro:
+        return jsonify({
+            'error': _msg('文字與 Logo 浮水印防盜為 Pro 專屬功能', 'Text and Logo watermarks are Pro features'),
+            'code': 'PRO_FEATURE_REQUIRED',
+        }), 403
     if logo_file and logo_file.filename:
-        if plan_key not in PRO_PLANS:
-            return jsonify({
-                'error': _msg('Logo 圖片浮水印為 Pro 專屬功能', 'Logo PNG watermark is a Pro feature'),
-                'code': 'PRO_FEATURE_REQUIRED',
-            }), 403
         watermark_logo_bytes = logo_file.read(2 * 1024 * 1024)
 
     raw_max_dim = str(request.form.get('max_dimension', '')).strip()
@@ -1773,6 +1805,11 @@ def upload_file():
 
     prefix = request.form.get('prefix', '').strip()
     index_val = request.form.get('index', '').strip()
+    if prefix and not is_pro:
+        return jsonify({
+            'error': _msg('自訂檔案名稱批次自動編號為 Pro 專屬功能', 'Batch custom filename numbering is a Pro feature'),
+            'code': 'PRO_FEATURE_REQUIRED',
+        }), 403
 
     original_filename = os.path.basename(file.filename)
     is_pdf_input = original_filename.lower().endswith('.pdf')
@@ -1840,6 +1877,7 @@ def upload_file():
 
     _increment_daily_usage(identity, today_str)
     new_size_kb = len(compressed_bytes) / 1024
+    target_met = new_size_kb <= float(target_size_kb)
 
     return jsonify({
         'batch_id': batch_id,
@@ -1849,6 +1887,8 @@ def upload_file():
         'exif_stripped': strip_exif,
         'original_size_kb': round(original_size_kb, 2),
         'size_kb': round(new_size_kb, 2),
+        'target_size_kb': target_size_kb,
+        'target_met': target_met,
         'download_url': f"/download/{batch_id}/{new_filename}",
         'account': _build_account_payload(user),
     })
@@ -1967,6 +2007,18 @@ def prepare_pdf():
     if not isinstance(filenames, list) or not filenames:
         return jsonify({'error': _msg('沒有可合併的圖片檔案', 'No files to merge')}), 400
 
+    user = _get_current_user()
+    plan_key = user['plan'] if user and user['plan'] in PLANS else 'free'
+    max_pdf_pages = PLANS[plan_key].get('max_pdf_merge_pages')
+    if max_pdf_pages is not None and len(filenames) > max_pdf_pages:
+        return jsonify({
+            'error': _msg(
+                f'免費版最多合併 {max_pdf_pages} 張圖片成 PDF，升級 Pro（$3.90 起）即可無限頁數合併',
+                f'Free plan supports merging up to {max_pdf_pages} images into PDF. Upgrade to Pro for unlimited pages.'
+            ),
+            'code': 'PRO_FEATURE_REQUIRED',
+        }), 403
+
     pdf_filename = 'merged_images.pdf'
     pdf_path = os.path.join(batch_dir, pdf_filename)
     tmp_pdf_path = os.path.join(batch_dir, f'.{pdf_filename}.{uuid.uuid4().hex[:8]}.tmp')
@@ -2045,7 +2097,6 @@ def admin_dashboard():
     for row in user_rows:
         u = dict(row)
         u['today_used'] = usage_map.get(f"user:{u['id']}", 0)
-        u['has_api_key'] = bool(u.get('api_key'))
         if u['plan'] in PRO_PLANS:
             pro_users += 1
         users.append(u)

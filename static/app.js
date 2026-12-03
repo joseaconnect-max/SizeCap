@@ -32,14 +32,14 @@ document.addEventListener('DOMContentLoaded', () => {
             presetDaily500: '日常壓縮 ≤500KB',
             presetCustom: '自訂參數 ⚙',
             presetForm: '表單上傳 ≤200KB',
-            presetVisa: '護照簽證 600×600',
-            presetEcommerce: '網店商品 1:1',
+            presetVisa: '護照簽證 600×600 (PRO)',
+            presetEcommerce: '網店商品 1:1 (PRO)',
             presetSticker: 'WhatsApp / Signal 貼圖',
             presetSeoWebp: '網頁 SEO (WebP)',
-            presetMergePdf: '合併 PDF',
+            presetMergePdf: '合併 PDF (免費≤3頁)',
             presetPhoto1mb: '高清相片 ≤1MB',
-            labelPrefix: '自定義檔案名稱 (選填)',
-            placeholderPrefix: '例如 30ann → 30ann_1.jpg（留空用原檔名）',
+            labelPrefix: '自定義檔案名稱批次自動編號 (PRO)',
+            placeholderPrefix: '例如 30ann → 30ann_1.jpg（PRO 專屬，留空用原檔名）',
             hintPrefix: '留空將自動保留原檔名並轉為目標副檔名',
             labelTarget: '目標大小上限 (KB)',
             labelFormat: '輸出圖片格式',
@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
             fmtAvif: 'AVIF（極致壓縮・比 WebP 更細）',
             fmtPng: 'PNG（保留透明背景・調色盤壓縮）',
             fmtGif: 'GIF（保留動態影格壓縮）',
-            fmtPdf: 'PDF（多張壓縮並合併成單一 PDF）',
+            fmtPdf: 'PDF（多張壓縮並合併成單一 PDF・免費≤3頁）',
             removeBgLabel: 'AI 一鍵自動去背（轉透明背景，或配合 JPG/1:1 自動轉純白底）',
             stickerOutlineLabel: '自動加上貼圖白色外框描邊（配合透明 PNG／去背圖效果最佳）',
             labelStickerCaption: '貼圖粗體大字（選填）',
@@ -61,16 +61,16 @@ document.addEventListener('DOMContentLoaded', () => {
             geoOriginal: '保持原圖比例（僅必要時縮放）',
             geoMax1600: '長邊限制 ≤ 1600 px',
             geoMax1200: '長邊限制 ≤ 1200 px',
-            geoSq1000: '1:1 正方形置中補白 (1000×1000)',
-            geoSq600: '1:1 護照證件尺寸 (600×600)',
-            geoSq512: '1:1 WhatsApp / Signal 貼圖 (512×512)',
+            geoSq1000: '1:1 正方形置中補白 (1000×1000) [PRO]',
+            geoSq600: '1:1 護照證件尺寸 (600×600) [PRO]',
+            geoSq512: '1:1 WhatsApp / Signal 貼圖 (512×512) [PRO]',
             geoCrop1x1: '1:1 正方形填滿裁切 (1000×1000)',
             geoCrop4x5: '4:5 IG 貼文填滿裁切 (1080×1350)',
             geoCrop9x16: '9:16 限動／Reels 裁切 (1080×1920)',
             geoCrop16x9: '16:9 橫幅封面裁切 (1600×900)',
-            labelWatermarkText: '文字浮水印防盜（選填）',
-            placeholderWatermark: '例如 @MyShop（留空不加）',
-            labelWatermarkPos: '浮水印位置與 Logo（Pro）',
+            labelWatermarkText: '文字浮水印防盜 (PRO)',
+            placeholderWatermark: '例如 @MyShop（PRO 專屬，留空不加）',
+            labelWatermarkPos: '浮水印位置與 Logo (PRO)',
             wmBottomRight: '右下角',
             wmBottomLeft: '左下角',
             wmCenter: '正中央',
@@ -83,6 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btnStartEmpty: '請先在上方選擇圖片',
             btnStart: '開始批次壓縮',
             btnRecompress: '重新壓縮目前檔案',
+            btnRetryUnmet: '僅重壓未達標／失敗項目',
             btnProcessing: '壓縮進行中...',
             btnZip: '一鍵下載全部 (ZIP)',
             btnZipPacking: '打包中...',
@@ -90,11 +91,15 @@ document.addEventListener('DOMContentLoaded', () => {
             btnPdfPacking: '合併 PDF 中...',
             btnDownloadOne: '下載',
             btnCompare: '對比畫質',
+            btnPreviewSetting: '預覽效果',
+            btnClearSavedInputs: '清除已記住的文字與前綴',
             compareTitle: '畫質前後對比',
             compareBefore: '原圖',
             compareAfter: '壓縮後',
             statusOk: '✔ 成功',
             statusFail: '❌ 失敗',
+            metBadge: '✓ 已達標',
+            unmetBadge: '⚠ 仍超標（已盡力縮至最低）',
             upgradeLink: '升級 Pro (50% OFF)',
             managePlanLink: '管理訂閱',
             featuresTitle: '為什麼選擇 Pixion？',
@@ -113,22 +118,22 @@ document.addEventListener('DOMContentLoaded', () => {
             modeCloudTitle: '雲端引擎（Cloud Engine）',
             modeCloudDesc: '原圖僅於記憶體處理並即時剝除 GPS 隱私，成品暫存期限後自動徹底刪除。專為 iPhone HEIC、PDF 壓縮／合併、AVIF、GIF、貼圖白邊及 AI 去背而設。',
             pricingTitle: '透明價格 — 坊間價格再平一半',
-            pricingSub: '同級工具坊間普遍收費 $9.90/月（$79/年），Pixion 直接半價優惠。',
+            pricingSub: '同級工具坊間普遍收費 $11.90/月（$79/年），Pixion 直接半價優惠。',
             ribbonBest: '最抵 50% OFF',
             ribbonHalf: '半價優惠',
             ribbonPass: '免月費',
             planFreeTitle: '免費體驗版 Free',
             planFreeDesc: '適合偶爾單次壓縮少量圖片的用家。',
-            planFreeF1: '每次最多 5 張圖片',
-            planFreeF2: '每日限額 15 張',
-            planFreeF3: '單張上限 10 MB',
-            planFreeF4: '批次改名與 ZIP 下載',
+            planFreeF1: '每次最多 3 張圖片',
+            planFreeF2: '每日限額 10 張',
+            planFreeF3: '單張上限 5 MB',
+            planFreeF4: '基礎壓縮、轉檔與最多 3 頁合併 PDF',
             planPassTitle: '7 天極速通行證',
             planPassDesc: '一次過處理網店上架、報稅或簽證相片，唔會自動續訂。',
-            perOnce: '/ 7 天一次性',
-            passF4: '含 Logo 浮水印與合併 PDF',
+            perOnce: '/ 7 天',
+            passF4: '含批次改名、1:1 補白、浮水印、AI 去背與無限頁 PDF',
             btnBuyPass7d: '以 $3.90 購買 7 天通行證',
-            trustGuarantee: '✔ 7 天無條件退款保證',
+            trustGuarantee: '✔ 付款後即時開通 Pro 權限',
             trustCancel: '✔ 隨時一鍵取消續訂',
             trustCards: '💳 Visa / Mastercard / Apple Pay / Google Pay',
             linkPrivacy: '私隱政策',
@@ -142,13 +147,13 @@ document.addEventListener('DOMContentLoaded', () => {
             proF1: '每次無限張數批次上傳',
             proF2: '每日無限次壓縮配額',
             proF3: '單張大檔上限高達 100 MB',
-            proF4: '高速優先處理與商業授權',
+            proF4: '解鎖全部 Pro 商業工具與 API Key',
             proF5: '所有未來新功能免費升級',
             perMonth: '/ 月',
             perYear: '/ 年',
             btnCurrentPlan: '目前使用中',
             btnFreeStart: '立即免費使用',
-            btnSubscribeMonthly: '以 $4.90/月 訂閱',
+            btnSubscribeMonthly: '以 $5.90/月 訂閱',
             btnSubscribeYearly: '以 $39/年 訂閱（最省）',
             faqTitle: '常見問題 (FAQ)',
             faqLinksTitle: '常用快捷工具',
@@ -163,7 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
             faq2Q: '支援邊啲圖片格式？支援 iPhone HEIC 同透明背景嗎？',
             faq2A: '支援 iPhone .HEIC/.HEIF、JPG、PNG、WebP、BMP、GIF；輸出可揀 JPG、WebP、透明 PNG 或合併成 PDF，並可開啟本機零上傳模式或一鍵清除 GPS 隱私。',
             faq3Q: '訂閱後可以隨時取消嗎？',
-            faq3A: '可以！登入後點擊右上角帳號徽章，隨時可以一鍵取消訂閱或切換方案。',
+            faq3A: '可以！登入後點擊右上角帳號徽章，隨時可以一鍵取消自動續費，確保不會再被扣款。所有已付款方案均不設退款，取消後你的 Pro 權益仍可使用至現有到期日為止。',
             tabLogin: '會員登入',
             tabRegister: '免費註冊',
             labelName: '顯示名稱（選填）',
@@ -180,11 +185,6 @@ document.addEventListener('DOMContentLoaded', () => {
             subModalTitle: '升級／管理你的 Pixion 訂閱',
             demoBanner: '測試／展示模式：未接駁正式付款連結前，點擊訂閱會即時開通 Pro 權限方便測試；上線時只要喺環境變數填入 Stripe / Lemon Squeezy 付款連結即可正式收款。',
             btnCancelSub: '取消 Pro 訂閱（降回免費版）',
-            apiKeyTitle: 'Developer API Key (Pro)',
-            btnCopy: '複製',
-            btnCopied: '已複製 ✔',
-            btnRotateKey: '重新產生',
-            apiKeyHint: '於 POST /upload 加入 Header: X-API-Key 即可程式化批次壓縮',
             engineReady: '智能壓縮引擎就緒',
             statReduction: '平均體積縮減幅度',
             statExact: '精準達標目標 KB 上限',
@@ -228,14 +228,14 @@ document.addEventListener('DOMContentLoaded', () => {
             presetDaily500: 'Everyday ≤500KB',
             presetCustom: 'Custom ⚙',
             presetForm: 'Form Upload ≤200KB',
-            presetVisa: 'Passport / Visa 600×600',
-            presetEcommerce: 'E-Commerce 1:1',
+            presetVisa: 'Passport / Visa 600×600 (PRO)',
+            presetEcommerce: 'E-Commerce 1:1 (PRO)',
             presetSticker: 'WhatsApp / Signal Sticker',
             presetSeoWebp: 'Web SEO (WebP)',
-            presetMergePdf: 'Merge PDF',
+            presetMergePdf: 'Merge PDF (Free ≤3p)',
             presetPhoto1mb: 'HD Photo ≤1MB',
-            labelPrefix: 'Custom Filename Prefix (Optional)',
-            placeholderPrefix: 'e.g. 30ann → 30ann_1.jpg (empty = original)',
+            labelPrefix: 'Custom Filename Prefix Numbering (PRO)',
+            placeholderPrefix: 'e.g. 30ann → 30ann_1.jpg (PRO only, empty = original)',
             hintPrefix: 'Leave empty to keep original filenames with the output extension',
             labelTarget: 'Target Size Limit (KB)',
             labelFormat: 'Output Format',
@@ -244,7 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
             fmtAvif: 'AVIF (Ultra-compact next-gen)',
             fmtPng: 'PNG (Transparent · Palette compressed)',
             fmtGif: 'GIF (Animated frame compression)',
-            fmtPdf: 'PDF (Compress & merge all into one PDF)',
+            fmtPdf: 'PDF (Compress & merge into one PDF · Free ≤3 pages)',
             removeBgLabel: 'AI Background Removal (Transparent PNG/WebP or Pure White JPG)',
             stickerOutlineLabel: 'Add white sticker border outline (best with transparent/cutout images)',
             labelStickerCaption: 'Sticker Bold Caption (Optional)',
@@ -257,16 +257,16 @@ document.addEventListener('DOMContentLoaded', () => {
             geoOriginal: 'Keep Original Aspect Ratio',
             geoMax1600: 'Max Long Edge ≤ 1600 px',
             geoMax1200: 'Max Long Edge ≤ 1200 px',
-            geoSq1000: '1:1 Square Centered (1000×1000)',
-            geoSq600: '1:1 Passport / ID (600×600)',
-            geoSq512: '1:1 WhatsApp / Signal Sticker (512×512)',
+            geoSq1000: '1:1 Square White Pad (1000×1000) [PRO]',
+            geoSq600: '1:1 Passport / ID (600×600) [PRO]',
+            geoSq512: '1:1 WhatsApp / Signal Sticker (512×512) [PRO]',
             geoCrop1x1: '1:1 Square Cover Crop (1000×1000)',
             geoCrop4x5: '4:5 IG Post Cover Crop (1080×1350)',
             geoCrop9x16: '9:16 Story / Reels Crop (1080×1920)',
             geoCrop16x9: '16:9 Banner Cover Crop (1600×900)',
-            labelWatermarkText: 'Text Watermark (Optional)',
-            placeholderWatermark: 'e.g. @MyShop (empty = none)',
-            labelWatermarkPos: 'Watermark Position & Logo (Pro)',
+            labelWatermarkText: 'Text Watermark (PRO)',
+            placeholderWatermark: 'e.g. @MyShop (PRO only, empty = none)',
+            labelWatermarkPos: 'Watermark Position & Logo (PRO)',
             wmBottomRight: 'Bottom Right',
             wmBottomLeft: 'Bottom Left',
             wmCenter: 'Center',
@@ -279,6 +279,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btnStartEmpty: 'Select Images Above to Start',
             btnStart: 'Start Batch Compression',
             btnRecompress: 'Re-compress Selected Files',
+            btnRetryUnmet: 'Retry Unmet / Failed Only',
             btnProcessing: 'Compressing...',
             btnZip: 'Download All (ZIP)',
             btnZipPacking: 'Building ZIP...',
@@ -286,11 +287,15 @@ document.addEventListener('DOMContentLoaded', () => {
             btnPdfPacking: 'Building PDF...',
             btnDownloadOne: 'Download',
             btnCompare: 'Compare',
+            btnPreviewSetting: 'Preview',
+            btnClearSavedInputs: 'Clear Saved Text & Prefix',
             compareTitle: 'Before / After Quality Preview',
             compareBefore: 'Before',
             compareAfter: 'After',
             statusOk: '✔ Done',
             statusFail: '❌ Failed',
+            metBadge: '✓ Under Cap',
+            unmetBadge: '⚠ Over Cap (Min Quality Reached)',
             upgradeLink: 'Upgrade Pro (50% OFF)',
             managePlanLink: 'Manage Plan',
             featuresTitle: 'Why Choose Pixion?',
@@ -309,22 +314,22 @@ document.addEventListener('DOMContentLoaded', () => {
             modeCloudTitle: 'Pixion Cloud Engine',
             modeCloudDesc: 'Processes originals strictly in RAM with instant EXIF GPS removal and auto-purged temporary outputs. Built for iPhone HEIC, PDF merge/compress, AVIF, GIF, Stickers, and AI cutout.',
             pricingTitle: 'Simple Pricing — 50% Below Market Rate',
-            pricingSub: 'Competitors typically charge $9.90/mo ($79/yr). Pixion gives you full Pro power at half price.',
+            pricingSub: 'Competitors typically charge $11.90/mo ($79/yr). Pixion gives you full Pro power at half price.',
             ribbonBest: 'BEST VALUE · 50% OFF',
             ribbonHalf: '50% OFF',
             ribbonPass: 'NO SUBSCRIPTION',
             planFreeTitle: 'Free Starter',
             planFreeDesc: 'Great for occasional quick image compression.',
-            planFreeF1: 'Up to 5 images per batch',
-            planFreeF2: '15 images daily quota',
-            planFreeF3: 'Up to 10 MB per image',
-            planFreeF4: 'Batch rename & ZIP download',
+            planFreeF1: 'Up to 3 images per batch',
+            planFreeF2: '10 images daily quota',
+            planFreeF3: 'Up to 5 MB per image',
+            planFreeF4: 'Basic compression & up to 3-page PDF merge',
             planPassTitle: '7-Day Express Pass',
             planPassDesc: 'One-time pass for tax, visa, or store launches — no auto-renewal.',
-            perOnce: '/ 7 days one-time',
-            passF4: 'Includes Logo watermark & PDF merge',
+            perOnce: '/ 7 days',
+            passF4: 'Batch rename, 1:1 padding, watermark, AI cutout & unlimited PDF',
             btnBuyPass7d: 'Get 7-Day Pass ($3.90)',
-            trustGuarantee: '✔ 7-Day Money-Back Guarantee',
+            trustGuarantee: '✔ Instant Pro Access Upon Payment',
             trustCancel: '✔ Cancel Anytime in 1 Click',
             trustCards: '💳 Visa / Mastercard / Apple Pay / Google Pay',
             linkPrivacy: 'Privacy Policy',
@@ -338,13 +343,13 @@ document.addEventListener('DOMContentLoaded', () => {
             proF1: 'Unlimited images per batch',
             proF2: 'Unlimited daily compressions',
             proF3: 'Up to 100 MB per image',
-            proF4: 'Priority speed & commercial license',
+            proF4: 'All Pro business tools & Developer API Key',
             proF5: 'All upcoming formats included',
             perMonth: '/ month',
             perYear: '/ year',
             btnCurrentPlan: 'Current Plan',
             btnFreeStart: 'Start Using Free',
-            btnSubscribeMonthly: 'Subscribe $4.90/mo',
+            btnSubscribeMonthly: 'Subscribe $5.90/mo',
             btnSubscribeYearly: 'Subscribe $39/yr (Best)',
             faqTitle: 'Frequently Asked Questions',
             faqLinksTitle: 'Quick Tools',
@@ -359,7 +364,7 @@ document.addEventListener('DOMContentLoaded', () => {
             faq2Q: 'Which formats are supported? Does it support iPhone HEIC & transparency?',
             faq2A: 'Supports iPhone .HEIC/.HEIF, JPG, PNG, WebP, BMP, and GIF. Output as JPG, WebP, transparent PNG, or merged PDF — with optional zero-upload local mode and EXIF GPS stripping.',
             faq3Q: 'Can I cancel my subscription anytime?',
-            faq3A: 'Yes! Click your account badge in the top bar anytime to cancel or switch plans with one click.',
+            faq3A: 'Yes! Click your account badge in the top bar anytime to cancel auto-renewal in one click and prevent future charges. All payments are non-refundable, and you will keep Pro access until your current expiration date.',
             tabLogin: 'Log In',
             tabRegister: 'Sign Up Free',
             labelName: 'Display Name (Optional)',
@@ -376,11 +381,6 @@ document.addEventListener('DOMContentLoaded', () => {
             subModalTitle: 'Upgrade or Manage Subscription',
             demoBanner: 'Demo / Sandbox Mode: Without external checkout URLs configured, subscribing activates Pro immediately for testing. Set CHECKOUT_URL_MONTHLY / CHECKOUT_URL_YEARLY env vars for live Stripe or Lemon Squeezy billing.',
             btnCancelSub: 'Cancel Pro Subscription',
-            apiKeyTitle: 'Developer API Key (Pro)',
-            btnCopy: 'Copy',
-            btnCopied: 'Copied ✔',
-            btnRotateKey: 'Regenerate',
-            apiKeyHint: 'Pass Header X-API-Key on POST /upload for automated batch compression',
             engineReady: 'Smart Compression Engine Ready',
             statReduction: 'Average File Size Reduction',
             statExact: 'Strict Target KB Accuracy',
@@ -424,14 +424,14 @@ document.addEventListener('DOMContentLoaded', () => {
             presetDaily500: '標準圧縮 ≤500KB',
             presetCustom: 'カスタム ⚙',
             presetForm: 'フォーム提出 ≤200KB',
-            presetVisa: '証明写真 600×600',
-            presetEcommerce: 'EC商品 1:1',
+            presetVisa: '証明写真 600×600 (PRO)',
+            presetEcommerce: 'EC商品 1:1 (PRO)',
             presetSticker: 'LINE / WhatsAppスタンプ',
             presetSeoWebp: 'Web SEO (WebP)',
-            presetMergePdf: 'PDF結合',
+            presetMergePdf: 'PDF結合 (無料≤3頁)',
             presetPhoto1mb: '高画質 ≤1MB',
-            labelPrefix: 'ファイル名プレフィックス（任意）',
-            placeholderPrefix: '例: shop → shop_1.jpg（空欄は元の名前）',
+            labelPrefix: 'ファイル名連番プレフィックス (PRO)',
+            placeholderPrefix: '例: shop → shop_1.jpg（PRO専用・空欄は元の名前）',
             hintPrefix: '空欄の場合は元のファイル名と変換後の拡張子を保持します',
             labelTarget: '目標サイズ上限 (KB)',
             labelFormat: '出力フォーマット',
@@ -440,7 +440,7 @@ document.addEventListener('DOMContentLoaded', () => {
             fmtAvif: 'AVIF（次世代超高圧縮）',
             fmtPng: 'PNG（透過維持・減色圧縮）',
             fmtGif: 'GIF（アニメーション圧縮）',
-            fmtPdf: 'PDF（すべて圧縮して1つのPDFに結合）',
+            fmtPdf: 'PDF（1つのPDFに結合・無料≤3ページ）',
             removeBgLabel: 'AI自動背景切り抜き（透過または白背景）',
             stickerOutlineLabel: 'スタンプ用白いフチ取りを追加（透過画像に最適）',
             labelStickerCaption: 'スタンプ文字（任意）',
@@ -453,16 +453,16 @@ document.addEventListener('DOMContentLoaded', () => {
             geoOriginal: '元の縦横比を維持',
             geoMax1600: '長辺 ≤ 1600 px',
             geoMax1200: '長辺 ≤ 1200 px',
-            geoSq1000: '1:1 正方形 白余白 (1000×1000)',
-            geoSq600: '1:1 証明写真 (600×600)',
-            geoSq512: '1:1 スタンプ規格 (512×512)',
+            geoSq1000: '1:1 正方形 白余白 (1000×1000) [PRO]',
+            geoSq600: '1:1 証明写真 (600×600) [PRO]',
+            geoSq512: '1:1 スタンプ規格 (512×512) [PRO]',
             geoCrop1x1: '1:1 中央切り抜き (1000×1000)',
             geoCrop4x5: '4:5 Instagram投稿 (1080×1350)',
             geoCrop9x16: '9:16 ストーリーズ (1080×1920)',
             geoCrop16x9: '16:9 バナー (1600×900)',
-            labelWatermarkText: 'テキスト透かし（任意）',
-            placeholderWatermark: '例: @MyShop（空欄はなし）',
-            labelWatermarkPos: '透かし位置とロゴ（Pro）',
+            labelWatermarkText: 'テキスト透かし (PRO)',
+            placeholderWatermark: '例: @MyShop（PRO専用・空欄はなし）',
+            labelWatermarkPos: '透かし位置とロゴ (PRO)',
             wmBottomRight: '右下',
             wmBottomLeft: '左下',
             wmCenter: '中央',
@@ -475,6 +475,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btnStartEmpty: '上で画像を選択してください',
             btnStart: '一括圧縮を開始',
             btnRecompress: '選択画像を再圧縮',
+            btnRetryUnmet: '未達・失敗のみ再圧縮',
             btnProcessing: '圧縮中...',
             btnZip: 'まとめてZIPダウンロード',
             btnZipPacking: 'ZIP作成中...',
@@ -482,6 +483,8 @@ document.addEventListener('DOMContentLoaded', () => {
             btnPdfPacking: 'PDF作成中...',
             btnDownloadOne: '保存',
             btnCompare: '画質比較',
+            btnPreviewSetting: 'プレビュー',
+            btnClearSavedInputs: '保存済み文字をクリア',
             compareTitle: '圧縮前後の画質比較',
             compareBefore: '圧縮前',
             compareAfter: '圧縮後',
@@ -489,6 +492,8 @@ document.addEventListener('DOMContentLoaded', () => {
             btnZoomReset: 'リセット',
             statusOk: '✔ 完了',
             statusFail: '❌ 失敗',
+            metBadge: '✓ 目標内',
+            unmetBadge: '⚠ 上限超過（最小画質到達）',
             upgradeLink: 'Proへアップグレード (50% OFF)',
             managePlanLink: 'プラン管理',
             featuresTitle: 'Pixion が選ばれる理由',
@@ -507,20 +512,20 @@ document.addEventListener('DOMContentLoaded', () => {
             modeCloudTitle: 'Pixion クラウドエンジン',
             modeCloudDesc: '元画像はメモリ上のみで処理してGPS情報を即削除し、出力も期限後に完全消去します。HEIC・PDF結合/圧縮・AVIF・GIF・スタンプ・AI切り抜きに対応。',
             pricingTitle: 'シンプルな料金 — 相場の半額',
-            pricingSub: '一般的なツールは月額$9.90。Pixionなら半額でProの全機能が使えます。',
+            pricingSub: '一般的なツールは月額$11.90。Pixionなら半額でProの全機能が使えます。',
             ribbonBest: '一番人気 · 50% OFF',
             ribbonHalf: '半額割引',
             ribbonPass: '買い切り',
             planFreeTitle: 'フリープラン',
             planFreeDesc: '少量の画像をたまに圧縮したい方に。',
-            planFreeF1: '1回最大5枚まで',
-            planFreeF2: '1日15枚まで',
-            planFreeF3: '1枚最大10 MB',
-            planFreeF4: '一括リネーム＆ZIP保存',
+            planFreeF1: '1回最大3枚まで',
+            planFreeF2: '1日10枚まで',
+            planFreeF3: '1枚最大5 MB',
+            planFreeF4: '基本圧縮＆最大3ページPDF結合',
             planPassTitle: '7日間エクスプレスパス',
             planPassDesc: '確定申告・ビザ申請・一時的な作業に最適な買い切りパス。',
-            perOnce: '/ 7日間・自動更新なし',
-            passF4: 'ロゴ透かし＆PDF結合対応',
+            perOnce: '/ 7日間',
+            passF4: '連番リネーム・1:1白余白・透かし・AI切り抜き＆無制限PDF',
             btnBuyPass7d: '$3.90で7日間パスを購入',
             planMonthlyTitle: 'Pro 月額プラン',
             planMonthlyDesc: 'EC運営や日常の業務利用に最適。',
@@ -529,15 +534,15 @@ document.addEventListener('DOMContentLoaded', () => {
             proF1: '1回のアップロード枚数無制限',
             proF2: '1日の圧縮回数無制限',
             proF3: '1枚最大100 MBまで対応',
-            proF4: '優先高速処理＆商用利用可',
+            proF4: '全Proビジネス機能＆API Key利用可',
             proF5: '今後の新機能もすべて利用可能',
             perMonth: '/ 月',
             perYear: '/ 年',
             btnCurrentPlan: '利用中のプラン',
             btnFreeStart: '無料で始める',
-            btnSubscribeMonthly: '月額 $4.90 で登録',
+            btnSubscribeMonthly: '月額 $5.90 で登録',
             btnSubscribeYearly: '年額 $39 で登録（お得）',
-            trustGuarantee: '✔ 7日間返金保証',
+            trustGuarantee: '✔ お支払い後すぐにPro機能を利用可能',
             trustCancel: '✔ いつでもワンクリック解約',
             trustCards: '💳 Visa / Mastercard / Apple Pay / Google Pay',
             faqTitle: 'よくある質問',
@@ -555,7 +560,7 @@ document.addEventListener('DOMContentLoaded', () => {
             faq2Q: 'iPhoneのHEICや透過PNGに対応していますか？',
             faq2A: 'HEIC/HEIF、JPG、PNG、WebPなどに対応し、ローカル処理モードやPDF結合も利用できます。',
             faq3Q: 'いつでも解約できますか？',
-            faq3A: 'はい、画面右上のアカウントバッジからいつでもワンクリックで解約できます。',
+            faq3A: 'はい、画面右上のアカウントバッジからいつでもワンクリックで自動更新を解約できます。お支払い済みの料金は返金不可となりますが、解約後も現在の有効期限まではPro機能をご利用いただけます。',
             tabLogin: 'ログイン',
             tabRegister: '無料登録',
             labelName: '表示名（任意）',
@@ -572,11 +577,6 @@ document.addEventListener('DOMContentLoaded', () => {
             subModalTitle: 'プランの管理・アップグレード',
             demoBanner: 'デモモード：決済URL未設定のため、クリックすると即座にPro権限がテスト有効化されます。',
             btnCancelSub: 'Proプランを解約する',
-            apiKeyTitle: '開発者用 API Key (Pro)',
-            btnCopy: 'コピー',
-            btnCopied: 'コピー済 ✔',
-            btnRotateKey: '再生成',
-            apiKeyHint: 'POST /upload の X-API-Key ヘッダーで自動圧縮が可能',
             engineReady: '圧縮エンジン待機中',
             statReduction: '平均ファイル削減率',
             statExact: '目標KB達成率',
@@ -620,14 +620,14 @@ document.addEventListener('DOMContentLoaded', () => {
             presetDaily500: 'Uso diario ≤500KB',
             presetCustom: 'Personalizado ⚙',
             presetForm: 'Formularios ≤200KB',
-            presetVisa: 'Pasaporte 600×600',
-            presetEcommerce: 'Tienda 1:1',
+            presetVisa: 'Pasaporte 600×600 (PRO)',
+            presetEcommerce: 'Tienda 1:1 (PRO)',
             presetSticker: 'Sticker WhatsApp / Signal',
             presetSeoWebp: 'Web SEO (WebP)',
-            presetMergePdf: 'Unir PDF',
+            presetMergePdf: 'Unir PDF (Gratis ≤3p)',
             presetPhoto1mb: 'Foto HD ≤1MB',
-            labelPrefix: 'Prefijo de archivo (Opcional)',
-            placeholderPrefix: 'ej. tienda → tienda_1.jpg',
+            labelPrefix: 'Prefijo de archivo secuencial (PRO)',
+            placeholderPrefix: 'ej. tienda → tienda_1.jpg (Solo PRO)',
             hintPrefix: 'Déjalo vacío para conservar los nombres originales',
             labelTarget: 'Límite de tamaño (KB)',
             labelFormat: 'Formato de salida',
@@ -636,7 +636,7 @@ document.addEventListener('DOMContentLoaded', () => {
             fmtAvif: 'AVIF (Compresión ultracompacta)',
             fmtPng: 'PNG (Transparente · Comprimido)',
             fmtGif: 'GIF (Compresión de animación)',
-            fmtPdf: 'PDF (Comprimir y unir en un solo PDF)',
+            fmtPdf: 'PDF (Unir en un solo PDF · Gratis ≤3 págs.)',
             removeBgLabel: 'Quitar fondo con IA (Fondo transparente o blanco)',
             stickerOutlineLabel: 'Añadir borde blanco de sticker (ideal para fondo transparente)',
             labelStickerCaption: 'Texto grande de sticker (Opcional)',
@@ -649,16 +649,16 @@ document.addEventListener('DOMContentLoaded', () => {
             geoOriginal: 'Mantener proporción original',
             geoMax1600: 'Lado máximo ≤ 1600 px',
             geoMax1200: 'Lado máximo ≤ 1200 px',
-            geoSq1000: '1:1 Cuadrado relleno (1000×1000)',
-            geoSq600: '1:1 Foto carnet (600×600)',
-            geoSq512: '1:1 Sticker WhatsApp / Signal (512×512)',
+            geoSq1000: '1:1 Cuadrado relleno (1000×1000) [PRO]',
+            geoSq600: '1:1 Foto carnet (600×600) [PRO]',
+            geoSq512: '1:1 Sticker WhatsApp / Signal (512×512) [PRO]',
             geoCrop1x1: '1:1 Recorte cuadrado (1000×1000)',
             geoCrop4x5: '4:5 Recorte IG (1080×1350)',
             geoCrop9x16: '9:16 Recorte Story (1080×1920)',
             geoCrop16x9: '16:9 Recorte Banner (1600×900)',
-            labelWatermarkText: 'Marca de agua de texto (Opcional)',
-            placeholderWatermark: 'ej. @MiTienda',
-            labelWatermarkPos: 'Posición y Logo (Pro)',
+            labelWatermarkText: 'Marca de agua de texto (PRO)',
+            placeholderWatermark: 'ej. @MiTienda (Solo PRO)',
+            labelWatermarkPos: 'Posición y Logo (PRO)',
             wmBottomRight: 'Abajo derecha',
             wmBottomLeft: 'Abajo izquierda',
             wmCenter: 'Centro',
@@ -671,6 +671,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btnStartEmpty: 'Selecciona imágenes arriba',
             btnStart: 'Iniciar compresión',
             btnRecompress: 'Recomprimir lote',
+            btnRetryUnmet: 'Reintentar pendientes/fallos',
             btnProcessing: 'Comprimiendo...',
             btnZip: 'Descargar todo (ZIP)',
             btnZipPacking: 'Creando ZIP...',
@@ -678,6 +679,8 @@ document.addEventListener('DOMContentLoaded', () => {
             btnPdfPacking: 'Creando PDF...',
             btnDownloadOne: 'Descargar',
             btnCompare: 'Comparar',
+            btnPreviewSetting: 'Vista previa',
+            btnClearSavedInputs: 'Borrar textos guardados',
             compareTitle: 'Comparación Antes / Después',
             compareBefore: 'Antes',
             compareAfter: 'Después',
@@ -685,6 +688,8 @@ document.addEventListener('DOMContentLoaded', () => {
             btnZoomReset: 'Restablecer',
             statusOk: '✔ Listo',
             statusFail: '❌ Error',
+            metBadge: '✓ Bajo límite',
+            unmetBadge: '⚠ Sobre límite (Calidad mínima)',
             upgradeLink: 'Pasar a Pro (50% OFF)',
             managePlanLink: 'Gestionar plan',
             featuresTitle: '¿Por qué elegir Pixion?',
@@ -703,20 +708,20 @@ document.addEventListener('DOMContentLoaded', () => {
             modeCloudTitle: 'Motor en la nube Pixion',
             modeCloudDesc: 'Procesa en memoria RAM eliminando GPS al instante y borra archivos temporales automáticamente. Necesario para HEIC, PDF, AVIF, GIF, Stickers y recorte IA.',
             pricingTitle: 'Precios simples — 50% bajo el mercado',
-            pricingSub: 'Otros cobran $9.90/mes. En Pixion obtienes Pro completo a mitad de precio.',
+            pricingSub: 'Otros cobran $11.90/mes. En Pixion obtienes Pro completo a mitad de precio.',
             ribbonBest: 'MEJOR VALOR · 50% OFF',
             ribbonHalf: '50% OFF',
             ribbonPass: 'SIN SUSCRIPCIÓN',
             planFreeTitle: 'Plan Gratis',
             planFreeDesc: 'Ideal para compresiones ocasionales.',
-            planFreeF1: 'Hasta 5 imágenes por lote',
-            planFreeF2: '15 imágenes al día',
-            planFreeF3: 'Hasta 10 MB por imagen',
-            planFreeF4: 'Renombrado y descarga ZIP',
+            planFreeF1: 'Hasta 3 imágenes por lote',
+            planFreeF2: '10 imágenes al día',
+            planFreeF3: 'Hasta 5 MB por imagen',
+            planFreeF4: 'Compresión básica y PDF hasta 3 páginas',
             planPassTitle: 'Pase Exprés 7 Días',
             planPassDesc: 'Pago único sin renovación automática para trámites o proyectos puntuales.',
-            perOnce: '/ 7 días pago único',
-            passF4: 'Incluye logo y unión a PDF',
+            perOnce: '/ 7 días',
+            passF4: 'Renombrado, relleno 1:1, marca de agua, recorte IA y PDF ilimitado',
             btnBuyPass7d: 'Comprar Pase 7 días ($3.90)',
             planMonthlyTitle: 'Pro Mensual',
             planMonthlyDesc: 'Ideal para tiendas y trabajo diario.',
@@ -725,15 +730,15 @@ document.addEventListener('DOMContentLoaded', () => {
             proF1: 'Imágenes ilimitadas por lote',
             proF2: 'Compresiones diarias ilimitadas',
             proF3: 'Hasta 100 MB por imagen',
-            proF4: 'Velocidad prioritaria y licencia comercial',
+            proF4: 'Herramientas Pro completas y API Key',
             proF5: 'Todas las futuras funciones incluidas',
             perMonth: '/ mes',
             perYear: '/ año',
             btnCurrentPlan: 'Plan actual',
             btnFreeStart: 'Empezar gratis',
-            btnSubscribeMonthly: 'Suscribirse $4.90/mes',
+            btnSubscribeMonthly: 'Suscribirse $5.90/mes',
             btnSubscribeYearly: 'Suscribirse $39/año',
-            trustGuarantee: '✔ Garantía de devolución de 7 días',
+            trustGuarantee: '✔ Acceso Pro inmediato tras el pago',
             trustCancel: '✔ Cancela en 1 clic',
             trustCards: '💳 Visa / Mastercard / Apple Pay / Google Pay',
             faqTitle: 'Preguntas frecuentes',
@@ -751,7 +756,7 @@ document.addEventListener('DOMContentLoaded', () => {
             faq2Q: '¿Soporta HEIC de iPhone y transparencias?',
             faq2A: 'Sí, soporta HEIC, JPG, PNG, WebP y salida en PDF unido o modo local sin subida.',
             faq3Q: '¿Puedo cancelar en cualquier momento?',
-            faq3A: 'Sí, desde tu insignia de cuenta en la barra superior con un clic.',
+            faq3A: 'Sí, desde tu insignia de cuenta en la barra superior puedes cancelar la renovación automática en un clic para evitar futuros cobros. Los pagos no son reembolsables y conservarás el acceso Pro hasta tu fecha de vencimiento actual.',
             tabLogin: 'Iniciar sesión',
             tabRegister: 'Registrarse',
             labelName: 'Nombre (Opcional)',
@@ -768,11 +773,6 @@ document.addEventListener('DOMContentLoaded', () => {
             subModalTitle: 'Mejorar o gestionar tu plan',
             demoBanner: 'Modo Demo: sin enlaces de pago configurados, suscribirse activa Pro al instante para pruebas.',
             btnCancelSub: 'Cancelar suscripción Pro',
-            apiKeyTitle: 'Clave API de desarrollador (Pro)',
-            btnCopy: 'Copiar',
-            btnCopied: 'Copiado ✔',
-            btnRotateKey: 'Regenerar',
-            apiKeyHint: 'Envía el header X-API-Key en POST /upload para automatizar lotes',
             engineReady: 'Motor de compresión listo',
             statReduction: 'Reducción media de peso',
             statExact: 'Precisión en límite KB',
@@ -804,14 +804,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const IMAGE_EXT_REGEX = /\.(jpe?g|png|webp|bmp|gif|tiff?|avif|heic|heif|pdf)$/i;
     const HEIC_EXT_REGEX = /\.(heic|heif|pdf)$/i;
+    const CLOUD_ONLY_EXT_REGEX = /\.(heic|heif|pdf)$/i;
 
     const PLATFORM_PRESETS = {
         daily_500: { size: 500, format: 'jpg', geometry: 'original' },
         form: { size: 200, format: 'jpg', geometry: 'max1200' },
         photo_1mb: { size: 1000, format: 'jpg', geometry: 'max1600' },
-        ecommerce: { size: 500, format: 'jpg', geometry: 'sq1000', stickerOutline: false },
-        sticker: { size: 100, format: 'webp', geometry: 'sq512', stickerOutline: true },
-        visa: { size: 240, format: 'jpg', geometry: 'sq600', stickerOutline: false },
+        ecommerce: { size: 500, format: 'jpg', geometry: 'sq1000', stickerOutline: false, requiresPro: true },
+        sticker: { size: 100, format: 'webp', geometry: 'crop_1x1', stickerOutline: false },
+        visa: { size: 240, format: 'jpg', geometry: 'sq600', stickerOutline: false, requiresPro: true },
         seo_webp: { size: 300, format: 'webp', geometry: 'max1600' },
         merge_pdf: { size: 300, format: 'pdf', geometry: 'max1600' },
         custom: null
@@ -842,18 +843,20 @@ document.addEventListener('DOMContentLoaded', () => {
     let resultObjectUrls = [];
     let localOutputs = [];
     let processedFilenames = [];
+    let retryableIndices = [];
     let currentBatchId = '';
     let currentPdfUrl = '';
     let isProcessing = false;
     let totalOrigKb = 0;
     let totalNewKb = 0;
     let lastFailedCount = 0;
+    let lastUnmetCount = 0;
     let watermarkLogoFile = null;
 
     let accountState = {
         authenticated: false,
         user: null,
-        limits: { max_upload_mb: 10, max_batch_files: 5, daily_limit: 15, daily_used: 0, daily_remaining: 15 },
+        limits: { max_upload_mb: 5, max_batch_files: 3, max_pdf_merge_pages: 3, daily_limit: 10, daily_used: 0, daily_remaining: 10 },
         billing: { demo_mode: true, monthly_checkout_url: '', yearly_checkout_url: '' }
     };
 
@@ -939,10 +942,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const subDemoBanner = document.getElementById('sub-demo-banner');
     const subCancelBtn = document.getElementById('sub-cancel-btn');
     const subError = document.getElementById('sub-error');
-    const apiKeyBox = document.getElementById('api-key-box');
-    const apiKeyValue = document.getElementById('api-key-value');
-    const copyApiKeyBtn = document.getElementById('copy-api-key-btn');
-    const rotateApiKeyBtn = document.getElementById('rotate-api-key-btn');
 
     const compareModal = document.getElementById('compare-modal');
     const compareModalClose = document.getElementById('compare-modal-close');
@@ -964,6 +963,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const proShowMarketingBtn = document.getElementById('pro-show-marketing-btn');
     let forceShowMarketing = false;
     let authMode = 'login';
+
+    function isUserPro() {
+        return Boolean(accountState.user && accountState.user.is_pro);
+    }
 
     function t(key) {
         return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || I18N.zh[key] || key;
@@ -1005,7 +1008,7 @@ document.addEventListener('DOMContentLoaded', () => {
         msgSpan.textContent = message;
         inlineNotice.appendChild(msgSpan);
 
-        if (showUpgrade && !(accountState.user && accountState.user.is_pro)) {
+        if (showUpgrade && !isUserPro()) {
             const actionBtn = document.createElement('button');
             actionBtn.type = 'button';
             actionBtn.className = 'notice-action';
@@ -1030,6 +1033,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         resultObjectUrls = [];
         localOutputs = [];
+    }
+
+    function moveQueuedFile(fromIdx, toIdx) {
+        if (isProcessing) return;
+        if (toIdx < 0 || toIdx >= selectedFiles.length) return;
+        const [moved] = selectedFiles.splice(fromIdx, 1);
+        selectedFiles.splice(toIdx, 0, moved);
+        renderFileQueue();
     }
 
     function renderFileQueue() {
@@ -1079,13 +1090,34 @@ document.addEventListener('DOMContentLoaded', () => {
             meta.className = 'queue-meta';
             const nameSpan = document.createElement('span');
             nameSpan.className = 'queue-name';
-            nameSpan.textContent = file.name;
+            nameSpan.textContent = `#${idx + 1} ${file.name}`;
             nameSpan.title = file.name;
             const sizeSpan = document.createElement('span');
             sizeSpan.className = 'queue-size';
             sizeSpan.textContent = formatSize((file.size || 0) / 1024);
             meta.appendChild(nameSpan);
             meta.appendChild(sizeSpan);
+
+            if (selectedFiles.length > 1) {
+                const moveUpBtn = document.createElement('button');
+                moveUpBtn.type = 'button';
+                moveUpBtn.className = 'queue-remove-btn';
+                moveUpBtn.textContent = '↑';
+                moveUpBtn.disabled = idx === 0;
+                moveUpBtn.title = currentLang === 'en' ? 'Move up' : '上移';
+                moveUpBtn.addEventListener('click', () => moveQueuedFile(idx, idx - 1));
+
+                const moveDownBtn = document.createElement('button');
+                moveDownBtn.type = 'button';
+                moveDownBtn.className = 'queue-remove-btn';
+                moveDownBtn.textContent = '↓';
+                moveDownBtn.disabled = idx === selectedFiles.length - 1;
+                moveDownBtn.title = currentLang === 'en' ? 'Move down' : '下移';
+                moveDownBtn.addEventListener('click', () => moveQueuedFile(idx, idx + 1));
+
+                item.appendChild(moveUpBtn);
+                item.appendChild(moveDownBtn);
+            }
 
             const removeBtn = document.createElement('button');
             removeBtn.type = 'button';
@@ -1185,7 +1217,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 max1200: '長邊 ≤1200px',
                 sq1000: '1:1 補白 (1000×1000)',
                 sq600: '1:1 證件 (600×600)',
-                sq512: '512×512 貼圖透明',
+                sq512: '512×512 貼圖補白',
                 crop_1x1: '1:1 裁切 (1000×1000)',
                 crop_4x5: '4:5 IG 裁切 (1080×1350)',
                 crop_9x16: '9:16 限動裁切 (1080×1920)',
@@ -1197,7 +1229,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 max1200: 'Max Edge ≤1200px',
                 sq1000: '1:1 Padded (1000×1000)',
                 sq600: '1:1 ID Photo (600×600)',
-                sq512: '512×512 Sticker',
+                sq512: '512×512 Sticker Pad',
                 crop_1x1: '1:1 Crop (1000×1000)',
                 crop_4x5: '4:5 IG Crop (1080×1350)',
                 crop_9x16: '9:16 Story Crop (1080×1920)',
@@ -1209,6 +1241,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const isLocal = Boolean(localModeCheckbox && localModeCheckbox.checked);
         const prefix = prefixInput.value.trim();
         const wmText = watermarkTextInput ? watermarkTextInput.value.trim() : '';
+        const hasAlphaOrSticker = Boolean((removeBgCheckbox && removeBgCheckbox.checked) || (stickerOutlineCheckbox && stickerOutlineCheckbox.checked));
+
+        if (fmt === 'JPG' && hasAlphaOrSticker) {
+            showInlineNotice(
+                currentLang === 'zh'
+                    ? '提示：JPG 不支援透明背景，去背或貼圖外框搭配 JPG 時會自動填滿白底；若需透明背景請改選 WebP 或 PNG。'
+                    : 'Tip: JPG does not support transparency — cutout or sticker outlines will use a white background. Choose WebP or PNG to keep transparency.',
+                false
+            );
+        }
 
         liveSummaryPill.replaceChildren();
         const lead = document.createElement('strong');
@@ -1238,13 +1280,40 @@ document.addEventListener('DOMContentLoaded', () => {
         const detail = document.createElement('span');
         detail.textContent = parts.join(' · ');
         liveSummaryPill.appendChild(detail);
+
+        if (selectedFiles.length > 0 && !HEIC_EXT_REGEX.test(selectedFiles[0].name || '')) {
+            const previewBtn = document.createElement('button');
+            previewBtn.type = 'button';
+            previewBtn.className = 'text-link-btn';
+            previewBtn.textContent = t('btnPreviewSetting');
+            previewBtn.addEventListener('click', () => openSettingPreviewModal(selectedFiles[0]));
+            liveSummaryPill.appendChild(previewBtn);
+        }
+
+        if (prefix || wmText || (stickerCaptionInput && stickerCaptionInput.value.trim())) {
+            const clearSavedBtn = document.createElement('button');
+            clearSavedBtn.type = 'button';
+            clearSavedBtn.className = 'text-link-btn danger';
+            clearSavedBtn.textContent = t('btnClearSavedInputs');
+            clearSavedBtn.addEventListener('click', () => {
+                prefixInput.value = '';
+                if (watermarkTextInput) watermarkTextInput.value = '';
+                if (stickerCaptionInput) stickerCaptionInput.value = '';
+                savePrefs();
+                updateLiveSummary();
+            });
+            liveSummaryPill.appendChild(clearSavedBtn);
+        }
     }
 
     function updateCompletionBannerText() {
         if (!actionsHeader || actionsHeader.classList.contains('hidden')) return;
+        const extraNote = lastUnmetCount > 0
+            ? (currentLang === 'en' ? `，${lastUnmetCount} over cap` : `，${lastUnmetCount} 張仍超標`)
+            : '';
         summaryTitle.textContent = currentLang === 'en'
-            ? `Done (${processedFilenames.length} succeeded${lastFailedCount > 0 ? `, ${lastFailedCount} failed` : ''})`
-            : `完成處理（成功 ${processedFilenames.length} 張${lastFailedCount > 0 ? `，失敗 ${lastFailedCount} 張` : ''}）`;
+            ? `Done (${processedFilenames.length} succeeded${lastFailedCount > 0 ? `, ${lastFailedCount} failed` : ''}${lastUnmetCount > 0 ? `, ${lastUnmetCount} over cap` : ''})`
+            : `完成處理（成功 ${processedFilenames.length} 張${lastFailedCount > 0 ? `，失敗 ${lastFailedCount} 張` : ''}${extraNote}）`;
 
         if (completionSub) {
             const savedPct = totalOrigKb > 0 ? Math.round((1 - totalNewKb / totalOrigKb) * 100) : 0;
@@ -1263,6 +1332,24 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (downloadZipBtn) {
             downloadZipBtn.classList.toggle('hidden', processedFilenames.length <= 1 || Boolean(currentPdfUrl));
+        }
+
+        let retryBtn = document.getElementById('retry-unmet-btn');
+        if (retryableIndices.length > 0 && !isProcessing) {
+            if (!retryBtn && newBatchBtn && newBatchBtn.parentElement) {
+                retryBtn = document.createElement('button');
+                retryBtn.type = 'button';
+                retryBtn.id = 'retry-unmet-btn';
+                retryBtn.className = 'btn btn-outline';
+                retryBtn.addEventListener('click', () => runBatchCompression(retryableIndices));
+                newBatchBtn.parentElement.insertBefore(retryBtn, newBatchBtn);
+            }
+            if (retryBtn) {
+                retryBtn.textContent = `${t('btnRetryUnmet')} (${retryableIndices.length})`;
+                retryBtn.classList.remove('hidden');
+            }
+        } else if (retryBtn) {
+            retryBtn.classList.add('hidden');
         }
     }
 
@@ -1324,8 +1411,8 @@ document.addEventListener('DOMContentLoaded', () => {
             quotaUpgradeBtn.textContent = t('managePlanLink');
         } else {
             const rem = limits.daily_remaining ?? 0;
-            const totalDaily = limits.daily_limit ?? 15;
-            const maxBatch = limits.max_batch_files ?? 5;
+            const totalDaily = limits.daily_limit ?? 10;
+            const maxBatch = limits.max_batch_files ?? 3;
             quotaText.textContent = currentLang === 'en'
                 ? `Free Plan: ${rem}/${totalDaily} left today · Max ${maxBatch} files/batch · ${limits.max_upload_mb} MB/file`
                 : `免費版：今日剩餘 ${rem} / ${totalDaily} 張 · 單批最多 ${maxBatch} 張 · 單檔上限 ${limits.max_upload_mb} MB`;
@@ -1364,16 +1451,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? `目前方案：${planLabel}（有效期至 ${expDate}）`
                 : `Current Plan: ${planLabel} (Valid until ${expDate})`;
             subCancelBtn.classList.remove('hidden');
-            if (apiKeyBox && apiKeyValue) {
-                apiKeyBox.classList.remove('hidden');
-                apiKeyValue.textContent = user.api_key || (currentLang === 'zh' ? '點擊「重新產生」建立你的專屬 API Key' : 'Click Regenerate to create your API Key');
-            }
         } else {
             subCurrentStatus.textContent = currentLang === 'zh'
                 ? '目前方案：免費體驗版 (Free)'
                 : 'Current Plan: Free Starter';
             subCancelBtn.classList.add('hidden');
-            if (apiKeyBox) apiKeyBox.classList.add('hidden');
         }
 
         const hasExternalCheckout = Boolean(billing && (billing.pass_7d_checkout_url || billing.monthly_checkout_url || billing.yearly_checkout_url));
@@ -1416,6 +1498,7 @@ document.addEventListener('DOMContentLoaded', () => {
             existingKeys.add(key);
             return true;
         });
+        const dupCount = validIncoming.length - deduped.length;
 
         let combined = selectedFiles.concat(deduped);
         const totalAttempted = combined.length;
@@ -1430,14 +1513,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (trimmedCount > 0) {
             const msg = currentLang === 'zh'
-                ? `你剛選取了 ${totalAttempted} 張圖片 — 免費版單批最多 ${maxBatch} 張。升級 Pro（$3.25/月 或 $3.90 7天通行證）即可一鍵壓縮全部！`
-                : `You selected ${totalAttempted} images — Free processes ${maxBatch} at a time. Upgrade to Pro ($3.25/mo or $3.90 7-Day Pass) to compress all ${totalAttempted} in 1 click!`;
+                ? `你剛選取了 ${totalAttempted} 張圖片 — 免費版單批最多 ${maxBatch} 張。升級 Pro（$3.90 7天通行證 或 $5.90/月）即可一鍵壓縮全部！`
+                : `You selected ${totalAttempted} images — Free processes ${maxBatch} at a time. Upgrade to Pro ($3.90 7-Day Pass or $5.90/mo) to compress all ${totalAttempted} in 1 click!`;
             showInlineNotice(msg, true);
-        } else if (skippedCount > 0) {
-            const msg = currentLang === 'en'
-                ? `Skipped ${skippedCount} non-image file(s).`
-                : `已自動略過 ${skippedCount} 個非圖片檔案。`;
-            showInlineNotice(msg, false);
+        } else if (skippedCount > 0 || dupCount > 0) {
+            const parts = [];
+            if (skippedCount > 0) {
+                parts.push(currentLang === 'en' ? `${skippedCount} unsupported file(s) skipped` : `已略過 ${skippedCount} 個不支援檔案`);
+            }
+            if (dupCount > 0) {
+                parts.push(currentLang === 'en' ? `${dupCount} duplicate(s) ignored` : `已略過 ${dupCount} 張重複圖片`);
+            }
+            showInlineNotice(parts.join(' · '), false);
         } else {
             showInlineNotice('');
         }
@@ -1445,6 +1532,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderFileCount();
         renderFileQueue();
         updateSubmitButtonState();
+        updateLiveSummary();
     }
 
     // Before/After Compare Modal
@@ -1474,7 +1562,42 @@ document.addEventListener('DOMContentLoaded', () => {
         if (compareModal) compareModal.classList.add('hidden');
     }
 
-    function appendSuccessItem(data, origFile) {
+    async function openSettingPreviewModal(sampleFile) {
+        if (!sampleFile || !compareModal) return;
+        try {
+            let localLogoBitmap = null;
+            if (watermarkLogoFile) {
+                try { localLogoBitmap = await loadBitmapOrImage(watermarkLogoFile); } catch (_) {}
+            }
+            const rawFmt = outputFormatSelect.value;
+            const previewFmt = rawFmt === 'pdf' ? 'jpg' : rawFmt;
+            const previewBlob = await compressLocallyInBrowser(sampleFile, {
+                targetKb: getTargetSizeKb(),
+                format: previewFmt,
+                geometryKey: geometrySelect.value,
+                watermarkText: watermarkTextInput ? watermarkTextInput.value.trim() : '',
+                watermarkPos: watermarkPosSelect ? watermarkPosSelect.value : 'bottom_right'
+            }, localLogoBitmap);
+            if (localLogoBitmap && typeof localLogoBitmap.close === 'function') {
+                try { localLogoBitmap.close(); } catch (_) {}
+            }
+            if (!previewBlob) return;
+            const beforeUrl = URL.createObjectURL(sampleFile);
+            const afterUrl = URL.createObjectURL(previewBlob);
+            resultObjectUrls.push(beforeUrl, afterUrl);
+            openCompareModal(
+                beforeUrl,
+                afterUrl,
+                `${currentLang === 'en' ? 'Preview' : '設定預覽'}: ${sampleFile.name}`,
+                sampleFile.size / 1024,
+                previewBlob.size / 1024
+            );
+        } catch (err) {
+            showInlineNotice(err.message, false);
+        }
+    }
+
+    function appendSuccessItem(data, origFile, fileIndex = -1) {
         const li = document.createElement('li');
         li.className = 'result-item';
 
@@ -1493,7 +1616,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const pctLabel = currentLang === 'en'
             ? (savedPct >= 0 ? `Saved ${savedPct}%` : `+${Math.abs(savedPct)}%`)
             : (savedPct >= 0 ? `節省 ${savedPct}%` : `增加 ${Math.abs(savedPct)}%`);
-        metaEl.textContent = `${formatSize(origKb)} → ${formatSize(newKb)} (${pctLabel})`;
+        const isUnmet = data.target_met === false;
+        if (isUnmet && fileIndex >= 0 && !retryableIndices.includes(fileIndex)) {
+            retryableIndices.push(fileIndex);
+            lastUnmetCount++;
+        }
+        const capHint = isUnmet
+            ? ` · ${t('unmetBadge')}`
+            : (data.target_met === true ? ` · ${t('metBadge')}` : '');
+        metaEl.textContent = `${formatSize(origKb)} → ${formatSize(newKb)} (${pctLabel})${capHint}`;
 
         infoDiv.appendChild(nameEl);
         infoDiv.appendChild(metaEl);
@@ -1521,8 +1652,8 @@ document.addEventListener('DOMContentLoaded', () => {
         dlLink.textContent = t('btnDownloadOne');
 
         const statusEl = document.createElement('span');
-        statusEl.className = 'status-ok';
-        statusEl.textContent = t('statusOk');
+        statusEl.className = isUnmet ? 'status-fail' : 'status-ok';
+        statusEl.textContent = isUnmet ? '⚠ 超標' : t('statusOk');
 
         actionsDiv.appendChild(dlLink);
         actionsDiv.appendChild(statusEl);
@@ -1532,7 +1663,10 @@ document.addEventListener('DOMContentLoaded', () => {
         resultList.appendChild(li);
     }
 
-    function appendErrorItem(filename, errorMessage) {
+    function appendErrorItem(filename, errorMessage, fileIndex = -1) {
+        if (fileIndex >= 0 && !retryableIndices.includes(fileIndex)) {
+            retryableIndices.push(fileIndex);
+        }
         const li = document.createElement('li');
         li.className = 'result-item';
 
@@ -1838,6 +1972,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return new Blob([...fileParts, ...centralParts, eocd], { type: 'application/zip' });
     }
 
+    function buildSmartZipFilename(targetKb) {
+        const d = new Date();
+        const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+        return `pixion_${targetKb}kb_${ymd}.zip`;
+    }
+
     // Auth Modal Controls
     function showAuthView(view) {
         if (view === 'forgot') {
@@ -1956,14 +2096,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (localModeCheckbox) {
         localModeCheckbox.addEventListener('change', () => {
             const fmt = outputFormatSelect.value;
-            const hasCloudOnlyFile = selectedFiles.some((f) => /\.(pdf|heic|heif)$/i.test(f.name || ''));
+            const hasCloudOnlyFile = selectedFiles.some((f) => CLOUD_ONLY_EXT_REGEX.test(f.name || ''));
             const needsCloudStickerOutline = Boolean(stickerOutlineCheckbox && stickerOutlineCheckbox.checked);
             if (localModeCheckbox.checked && (fmt === 'pdf' || fmt === 'avif' || fmt === 'gif' || needsCloudStickerOutline || (removeBgCheckbox && removeBgCheckbox.checked) || hasCloudOnlyFile)) {
                 localModeCheckbox.checked = false;
                 showInlineNotice(
                     currentLang === 'zh'
-                        ? 'PDF、AVIF、動態 GIF、HEIC、貼圖描邊及 AI 去背需使用雲端引擎處理。'
-                        : 'PDF, AVIF, animated GIF, HEIC, sticker outline, and AI background removal require the Cloud Engine.',
+                        ? '偵測到佇列或設定含雲端專屬項目（HEIC、PDF、AVIF、GIF、貼圖描邊或 AI 去背），已維持雲端引擎處理。'
+                        : 'Cloud-only files or features (HEIC, PDF, AVIF, GIF, sticker outline, AI cutout) detected — staying on Cloud Engine.',
                     false
                 );
             }
@@ -1974,6 +2114,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (stickerOutlineCheckbox) {
         stickerOutlineCheckbox.addEventListener('change', () => {
+            if (stickerOutlineCheckbox.checked && !isUserPro()) {
+                stickerOutlineCheckbox.checked = false;
+                openSubModal();
+                return;
+            }
             if (stickerOutlineCheckbox.checked && localModeCheckbox && localModeCheckbox.checked) {
                 localModeCheckbox.checked = false;
                 updateLocalModeUI();
@@ -1983,13 +2128,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     if (stickerCaptionInput) {
-        stickerCaptionInput.addEventListener('input', updateLiveSummary);
+        stickerCaptionInput.addEventListener('input', () => {
+            savePrefs();
+            updateLiveSummary();
+        });
     }
 
     if (removeBgCheckbox) {
         removeBgCheckbox.addEventListener('change', () => {
-            const isPro = Boolean(accountState.user && accountState.user.is_pro);
-            if (removeBgCheckbox.checked && !isPro) {
+            if (removeBgCheckbox.checked && !isUserPro()) {
                 removeBgCheckbox.checked = false;
                 openSubModal();
                 return;
@@ -2025,8 +2172,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 updateLiveSummary();
                 return;
             }
-            const isPro = Boolean(accountState.user && accountState.user.is_pro);
-            if (!isPro) {
+            if (!isUserPro()) {
                 openSubModal();
                 return;
             }
@@ -2165,37 +2311,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    if (copyApiKeyBtn) {
-        copyApiKeyBtn.addEventListener('click', async () => {
-            const val = apiKeyValue ? apiKeyValue.textContent.trim() : '';
-            if (!val || !val.startsWith('sc_')) return;
-            try {
-                await navigator.clipboard.writeText(val);
-                copyApiKeyBtn.textContent = t('btnCopied');
-                setTimeout(() => { copyApiKeyBtn.textContent = t('btnCopy'); }, 1500);
-            } catch (_) {}
-        });
-    }
-
-    if (rotateApiKeyBtn) {
-        rotateApiKeyBtn.addEventListener('click', async () => {
-            subError.classList.add('hidden');
-            try {
-                const res = await fetch('/api/api_key/rotate', {
-                    method: 'POST',
-                    headers: { 'X-Lang': currentLang }
-                });
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-                accountState = data;
-                renderAccountState();
-            } catch (err) {
-                subError.textContent = err.message;
-                subError.classList.remove('hidden');
-            }
-        });
-    }
-
     logoutBtn.addEventListener('click', async () => {
         const res = await fetch('/api/auth/logout', { method: 'POST', headers: { 'X-Lang': currentLang } });
         if (res.ok) {
@@ -2206,7 +2321,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     btnPlanFree.addEventListener('click', () => {
-        if (accountState.user && accountState.user.is_pro) {
+        if (isUserPro()) {
             openSubModal();
         } else {
             document.getElementById('compressor').scrollIntoView({ behavior: 'smooth' });
@@ -2251,14 +2366,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function applyPlatformPreset(presetKey, openDrawerOnCustom = true) {
-        setActivePlatformPill(presetKey);
         const cfg = PLATFORM_PRESETS[presetKey];
+        if (cfg && cfg.requiresPro && !isUserPro()) {
+            openSubModal();
+            return;
+        }
+        setActivePlatformPill(presetKey);
         if (cfg) {
             targetSizeInput.value = cfg.size;
             outputFormatSelect.value = cfg.format;
             geometrySelect.value = cfg.geometry;
             if (stickerOutlineCheckbox) {
-                stickerOutlineCheckbox.checked = Boolean(cfg.stickerOutline);
+                stickerOutlineCheckbox.checked = Boolean(cfg.stickerOutline) && isUserPro();
             }
             if ((cfg.format === 'pdf' || cfg.stickerOutline) && localModeCheckbox && localModeCheckbox.checked) {
                 localModeCheckbox.checked = false;
@@ -2267,6 +2386,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (presetKey === 'custom' && openDrawerOnCustom && advancedDrawer) {
             advancedDrawer.open = true;
         }
+        savePrefs();
         updateLiveSummary();
         updateSubmitButtonState();
     }
@@ -2289,11 +2409,41 @@ document.addEventListener('DOMContentLoaded', () => {
         updateSubmitButtonState();
     });
     geometrySelect.addEventListener('change', () => {
+        const geoCfg = GEOMETRY_MAP[geometrySelect.value] || GEOMETRY_MAP.original;
+        if (geoCfg.squarePad && !isUserPro()) {
+            geometrySelect.value = 'original';
+            openSubModal();
+            return;
+        }
         setActivePlatformPill('custom');
         updateLiveSummary();
     });
-    prefixInput.addEventListener('input', updateLiveSummary);
-    if (watermarkTextInput) watermarkTextInput.addEventListener('input', updateLiveSummary);
+    prefixInput.addEventListener('input', () => {
+        if (prefixInput.value.trim() && !isUserPro()) {
+            showInlineNotice(
+                currentLang === 'zh'
+                    ? '自訂檔案名稱批次自動編號為 Pro 專屬功能（$3.90 起即可解鎖）。'
+                    : 'Batch custom filename numbering is a Pro feature (starts at $3.90).',
+                true
+            );
+        }
+        savePrefs();
+        updateLiveSummary();
+    });
+    if (watermarkTextInput) {
+        watermarkTextInput.addEventListener('input', () => {
+            if (watermarkTextInput.value.trim() && !isUserPro()) {
+                showInlineNotice(
+                    currentLang === 'zh'
+                        ? '文字與 Logo 浮水印防盜為 Pro 專屬功能（$3.90 起即可解鎖）。'
+                        : 'Text and Logo watermarks are Pro features (starts at $3.90).',
+                    true
+                );
+            }
+            savePrefs();
+            updateLiveSummary();
+        });
+    }
 
     document.querySelectorAll('.preset-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -2324,10 +2474,12 @@ document.addEventListener('DOMContentLoaded', () => {
             clearQueuedFiles();
             revokeResultObjectUrls();
             processedFilenames = [];
+            retryableIndices = [];
             currentPdfUrl = '';
             totalOrigKb = 0;
             totalNewKb = 0;
             lastFailedCount = 0;
+            lastUnmetCount = 0;
             resultList.replaceChildren();
             actionsHeader.classList.add('hidden');
             progressContainer.classList.add('hidden');
@@ -2362,41 +2514,59 @@ document.addEventListener('DOMContentLoaded', () => {
         fileInput.value = '';
     });
 
-    submitBtn.addEventListener('click', async () => {
+    async function runBatchCompression(targetIndices = null) {
         if (selectedFiles.length === 0 || isProcessing) return;
-
-        isProcessing = true;
-        revokeResultObjectUrls();
-        currentBatchId = generateBatchId();
-        processedFilenames = [];
-        currentPdfUrl = '';
-        totalOrigKb = 0;
-        totalNewKb = 0;
-        lastFailedCount = 0;
 
         const rawFormat = outputFormatSelect.value;
         const removeBg = Boolean(removeBgCheckbox && removeBgCheckbox.checked);
         const stickerOutline = Boolean(stickerOutlineCheckbox && stickerOutlineCheckbox.checked);
         const stickerCaption = stickerCaptionInput ? stickerCaptionInput.value.trim() : '';
-        const hasCloudOnlyInput = selectedFiles.some((f) => /\.(pdf|heic|heif)$/i.test(f.name || ''));
+        const prefix = prefixInput.value.trim();
+        const wmText = watermarkTextInput ? watermarkTextInput.value.trim() : '';
+        const geoCfgCheck = GEOMETRY_MAP[geometrySelect.value] || GEOMETRY_MAP.original;
+
+        if (!isUserPro() && (removeBg || stickerOutline || geoCfgCheck.squarePad || Boolean(prefix) || Boolean(wmText) || Boolean(watermarkLogoFile))) {
+            openSubModal();
+            return;
+        }
+
+        const indicesToRun = Array.isArray(targetIndices) && targetIndices.length > 0
+            ? targetIndices.filter((i) => i >= 0 && i < selectedFiles.length)
+            : selectedFiles.map((_, idx) => idx);
+        if (indicesToRun.length === 0) return;
+
+        const isPartialRetry = Array.isArray(targetIndices) && targetIndices.length > 0;
+
+        isProcessing = true;
+        if (!isPartialRetry) {
+            revokeResultObjectUrls();
+            currentBatchId = generateBatchId();
+            processedFilenames = [];
+            currentPdfUrl = '';
+            totalOrigKb = 0;
+            totalNewKb = 0;
+            resultList.replaceChildren();
+        }
+        retryableIndices = [];
+        lastFailedCount = 0;
+        lastUnmetCount = 0;
+
+        const hasCloudOnlyInput = indicesToRun.some((idx) => CLOUD_ONLY_EXT_REGEX.test((selectedFiles[idx] && selectedFiles[idx].name) || ''));
         let isLocal = Boolean(localModeCheckbox && localModeCheckbox.checked);
         if (isLocal && (['pdf', 'avif', 'gif'].includes(rawFormat) || removeBg || stickerOutline || Boolean(stickerCaption) || hasCloudOnlyInput)) {
             isLocal = false;
             if (localModeCheckbox) localModeCheckbox.checked = false;
             updateLocalModeUI();
         }
-        const prefix = prefixInput.value.trim();
         const targetKb = getTargetSizeKb();
         const uploadFormat = rawFormat === 'pdf' ? 'jpg' : rawFormat;
-        const wmText = watermarkTextInput ? watermarkTextInput.value.trim() : '';
         const wmPos = watermarkPosSelect ? watermarkPosSelect.value : 'bottom_right';
-        const total = selectedFiles.length;
+        const total = indicesToRun.length;
         let completed = 0;
 
         updateSubmitButtonState();
         progressContainer.classList.remove('hidden');
         actionsHeader.classList.add('hidden');
-        resultList.replaceChildren();
         progressFill.style.width = '0%';
         progressText.textContent = `0 / ${total} (0%)`;
 
@@ -2407,7 +2577,8 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (_) {}
         }
 
-        for (let i = 0; i < total; i++) {
+        for (let step = 0; step < total; step++) {
+            const i = indicesToRun[step];
             const file = selectedFiles[i];
 
             if (isLocal) {
@@ -2428,6 +2599,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const outName = prefix ? `${prefix}_${i + 1}.${uploadFormat}` : `${baseName}.${uploadFormat}`;
                     const origKb = file.size / 1024;
                     const newKb = outBlob.size / 1024;
+                    const targetMet = newKb <= targetKb;
 
                     localOutputs.push({ name: outName, blob: outBlob, url: blobUrl });
                     processedFilenames.push(outName);
@@ -2438,20 +2610,21 @@ document.addEventListener('DOMContentLoaded', () => {
                         new_name: outName,
                         original_size_kb: origKb,
                         size_kb: newKb,
+                        target_met: targetMet,
                         download_url: blobUrl
-                    }, file);
+                    }, file, i);
                 } catch (err) {
                     lastFailedCount++;
-                    appendErrorItem(file.name, err.message);
+                    appendErrorItem(file.name, err.message, i);
                 }
             } else {
-                const maxMb = accountState.limits.max_upload_mb || 10;
+                const maxMb = accountState.limits.max_upload_mb || 5;
                 if (file.size > maxMb * 1024 * 1024) {
                     lastFailedCount++;
                     const errMsg = currentLang === 'en'
                         ? `Exceeds current plan limit (${maxMb} MB)`
                         : `超過目前方案單張上限 (${maxMb} MB)`;
-                    appendErrorItem(file.name, errMsg);
+                    appendErrorItem(file.name, errMsg, i);
                 } else {
                     const geoCfg = GEOMETRY_MAP[geometrySelect.value] || GEOMETRY_MAP.original;
                     const formData = new FormData();
@@ -2486,18 +2659,23 @@ document.addEventListener('DOMContentLoaded', () => {
                             body: formData
                         });
                         const payload = await response.json().catch(() => ({}));
-                        if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`);
+                        if (!response.ok) {
+                            if (payload.code === 'PRO_FEATURE_REQUIRED') {
+                                showInlineNotice(payload.error, true);
+                            }
+                            throw new Error(payload.error || `HTTP ${response.status}`);
+                        }
                         processedFilenames.push(payload.new_name);
                         totalOrigKb += payload.original_size_kb || 0;
                         totalNewKb += payload.size_kb || 0;
-                        appendSuccessItem(payload, file);
+                        appendSuccessItem(payload, file, i);
                         if (payload.account) {
                             accountState = payload.account;
                             renderAccountState();
                         }
                     } catch (err) {
                         lastFailedCount++;
-                        appendErrorItem(file.name, err.message);
+                        appendErrorItem(file.name, err.message, i);
                     }
                 }
             }
@@ -2526,7 +2704,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (pdfRes.ok && pdfPayload.download_url) {
                     currentPdfUrl = pdfPayload.download_url;
                 } else {
-                    showInlineNotice(pdfPayload.error || 'PDF merge failed', false);
+                    showInlineNotice(pdfPayload.error || 'PDF merge failed', pdfPayload.code === 'PRO_FEATURE_REQUIRED');
                 }
             } catch (err) {
                 showInlineNotice(err.message, false);
@@ -2536,12 +2714,14 @@ document.addEventListener('DOMContentLoaded', () => {
         isProcessing = false;
         updateSubmitButtonState();
 
-        if (processedFilenames.length > 0) {
+        if (processedFilenames.length > 0 || retryableIndices.length > 0) {
             actionsHeader.classList.remove('hidden');
             updateCompletionBannerText();
             actionsHeader.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
-    });
+    }
+
+    submitBtn.addEventListener('click', () => runBatchCompression(null));
 
     if (downloadPdfBtn) {
         downloadPdfBtn.addEventListener('click', () => {
@@ -2561,6 +2741,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         downloadZipBtn.disabled = true;
         downloadZipBtn.textContent = t('btnZipPacking');
+        const smartZipName = buildSmartZipFilename(getTargetSizeKb());
 
         try {
             if (localOutputs.length > 0) {
@@ -2570,7 +2751,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const link = document.createElement('a');
                 link.style.display = 'none';
                 link.href = zipUrl;
-                link.download = 'compressed_images.zip';
+                link.download = smartZipName;
                 document.body.appendChild(link);
                 link.click();
                 link.remove();
@@ -2591,7 +2772,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const link = document.createElement('a');
                 link.style.display = 'none';
                 link.href = payload.download_url;
-                link.download = 'compressed_images.zip';
+                link.download = smartZipName;
                 document.body.appendChild(link);
                 link.click();
                 link.remove();
@@ -2611,7 +2792,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 format: outputFormatSelect.value,
                 geometry: geometrySelect.value,
                 stripExif: Boolean(stripExifCheckbox.checked),
-                localMode: Boolean(localModeCheckbox && localModeCheckbox.checked)
+                localMode: Boolean(localModeCheckbox && localModeCheckbox.checked),
+                prefix: prefixInput ? prefixInput.value.trim() : '',
+                watermarkText: watermarkTextInput ? watermarkTextInput.value.trim() : '',
+                stickerCaption: stickerCaptionInput ? stickerCaptionInput.value.trim() : ''
             }));
         } catch (_) {}
     }
@@ -2623,11 +2807,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const prefs = JSON.parse(raw);
             if (prefs.targetKb) targetSizeInput.value = Math.min(10240, Math.max(50, parseInt(prefs.targetKb, 10) || 500));
             if (prefs.format) outputFormatSelect.value = prefs.format;
-            if (prefs.geometry && GEOMETRY_MAP[prefs.geometry]) geometrySelect.value = prefs.geometry;
+            if (prefs.geometry && GEOMETRY_MAP[prefs.geometry]) {
+                const geoCfg = GEOMETRY_MAP[prefs.geometry];
+                geometrySelect.value = (geoCfg.squarePad && !isUserPro()) ? 'original' : prefs.geometry;
+            }
             if (typeof prefs.stripExif === 'boolean') stripExifCheckbox.checked = prefs.stripExif;
             if (typeof prefs.localMode === 'boolean' && localModeCheckbox && outputFormatSelect.value !== 'pdf') {
                 localModeCheckbox.checked = prefs.localMode;
             }
+            if (prefs.prefix && prefixInput) prefixInput.value = prefs.prefix;
+            if (prefs.watermarkText && watermarkTextInput) watermarkTextInput.value = prefs.watermarkText;
+            if (prefs.stickerCaption && stickerCaptionInput) stickerCaptionInput.value = prefs.stickerCaption;
             return true;
         } catch (_) {
             return false;
